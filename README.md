@@ -5,6 +5,7 @@ Practice games, Stand or Sit, printable handouts, and cue and response cards for
 Live site: https://cap136.github.io/staff-training/
 
 - `index.html`: the app (games, Adapt panel, worksheets, cards, warm-ups and closings, ways to respond)
+- `editor.js` + `editor.css`: Edit page mode. Tap **Edit page** in the top bar, then tap anything to pick it, tap again to type new words, drag to move (drop a card on another card to swap them), corner dots resize, the handle underneath turns. The bottom bar adds picture frames (slide, zoom and crop the picture inside the frame), text and shapes, with Undo/Redo. A floating edit box has colors (any color), sizes, fonts, frame shapes and borders, see-through, hide and put back. Edits save as you go, per page, on that device; More > Save a copy / Load a copy moves them to another device.
 - `data/unitNN.js`: one file of lessons per unit. Starter units:
   1. Behavior Basics: observable behavior, the ABCs (Lessons 1 to 2)
   2. Why Behavior Happens: the four functions, reinforcement (Lessons 3 to 4)
