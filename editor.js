@@ -223,7 +223,7 @@ function applyEl(n,d){
  if(d.fs)n.style.fontSize=d.fs+"px";else n.style.fontSize="";
  if(d.w||d.hh){if(getComputedStyle(n).display==="inline")n.style.display="inline-block";n.style.boxSizing="border-box"}
  n.style.width=d.w?d.w*pu+"px":"";n.style.maxWidth=d.w?"none":"";n.style.minHeight=d.hh?d.hh*pu+"px":"";
- n.classList.toggle("pe-hid",!!d.h);
+ n.classList.toggle("pe-hid",!!d.h);n.classList.toggle("pe-del",!!d.del);
  if(d.sv||n.dataset.peSv){const map=d.sv||{};svgParts(n).forEach(el=>{for(const a of ["fill","stroke"]){const o=normC(el.getAttribute(a));el.style[a]=o&&map[o]?map[o]:""}});if(d.sv)n.dataset.peSv="1";else delete n.dataset.peSv}
 }
 function svgParts(n){const out=[];if(n.tagName&&n.tagName.toLowerCase()!=="svg"&&!n.querySelector("svg"))return out;(n.matches("svg *,svg")?[n]:[]).concat([...n.querySelectorAll("svg, svg *")]).forEach(el=>{if(el.hasAttribute("fill")||el.hasAttribute("stroke"))out.push(el)});return out}
@@ -335,7 +335,9 @@ function drawTools(R){
   if(isTexty(sel.node))h+=tb("type",IC.type,"Type new words");
   const par=chainOf(sel.node.parentElement||view)[0];if(par)h+=tb("bigger",IC.bigger,"Pick the bigger part");
   h+=tb("fwd",IC.fwd,"Bring forward")+tb("back",IC.back,"Send back");
+  if(d.del){tools.innerHTML=tb("restore",IC.reset,"Bring it back");tools.hidden=false;const tw0=tools.offsetWidth;tools.style.left=clamp(R.l+R.w/2-tw0/2,-4,Math.max(0,view.clientWidth-tw0+4))+"px";tools.style.top=Math.max(-60,R.t-tools.offsetHeight-12)+"px";return}
   h+=d.h?tb("hide",IC.show,"Show it again"):tb("hide",IC.hide,"Hide");
+  h+=tb("delel",IC.trash,"Delete");
   h+=tb("putback",IC.reset,"Put back how it was");
  }
  tools.innerHTML=h;tools.hidden=false;
@@ -536,7 +538,7 @@ document.addEventListener("keydown",e=>{
  if(m&&e.key.toLowerCase()==="g"&&sel.kind==="multi"){e.preventDefault();act(e.shiftKey?"ungroup":"group");return}
  if(sel.kind==="multi"){if(e.key==="Delete"||e.key==="Backspace"){e.preventDefault();act("del");return}const ar0={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];if(ar0){e.preventDefault();snap();const st=e.shiftKey?10:1;sel.ids.map(itemOf).forEach(x=>{if(x&&!x.lk){x.x+=ar0[0]*st;x.y+=ar0[1]*st;refreshItem(x)}});save()}if(m&&e.key.toLowerCase()==="d"){e.preventDefault();act("copy")}return}
  if(m&&e.key.toLowerCase()==="d"&&sel.kind==="item"){e.preventDefault();act("copy");return}
- if((e.key==="Delete"||e.key==="Backspace")){e.preventDefault();act(sel.kind==="item"?"del":"hide");return}
+ if((e.key==="Delete"||e.key==="Backspace")){e.preventDefault();act(sel.kind==="item"?"del":"delel");return}
  const ar={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];
  if(ar){e.preventDefault();snap();const st=e.shiftKey?10:1;if(sel.kind==="item"){const it=itemOf(sel.id);it.x+=ar[0]*st;it.y+=ar[1]*st;refreshItem(it)}else{const p=PX(true),d=p.el[sel.path]=p.el[sel.path]||{};d.x=(d.x||0)+ar[0]*st;d.y=(d.y||0)+ar[1]*st;applyEl(sel.node,d);drawSel()}save()}
 });
@@ -549,7 +551,7 @@ function act(a,v){
  if(sel.kind==="multi"||a==="lock"||a==="clip"){if(multiAct(a,v))return}
  const p=PX(true);
  const it=sel.kind==="item"?itemOf(sel.id):null;
- const d=sel.kind==="el"&&/^(fwd|back|hide)$/.test(a)?(p.el[sel.path]=p.el[sel.path]||{}):null;
+ const d=sel.kind==="el"&&/^(fwd|back|hide|delel|restore)$/.test(a)?(p.el[sel.path]=p.el[sel.path]||{}):null;
  switch(a){
   case "panel":panelOpen();return;
   case "type":startTyping();return;
@@ -559,6 +561,8 @@ function act(a,v){
   case "copy":{snap();const c=JSON.parse(JSON.stringify(it));c.id=uid();c.x+=24;c.y+=24;p.items.push(c);save();drawItems();select({kind:"item",id:c.id});return}
   case "fwd":case "back":{snap();const up=a==="fwd";if(it){const i=p.items.indexOf(it);p.items.splice(i,1);if(up)p.items.push(it);else p.items.unshift(it);save();drawItems();select({kind:"item",id:it.id})}else{d.z=(d.z||0)+(up?1:-1);if(!d.z)delete d.z;applyEl(sel.node,d);cleanEl(p,sel.path);save();drawSel()}return}
   case "del":{snap();p.items=p.items.filter(x=>x!==it);save();drawItems();deselect();return}
+  case "delel":{snap();d.del=true;applyEl(sel.node,d);save();deselect();say("Deleted. Undo, or More > Show deleted parts, brings it back.");return}
+  case "restore":{snap();delete d.del;applyEl(sel.node,d);cleanEl(p,sel.path);save();drawSel();panelDraw();say("Brought back");return}
   case "hide":{snap();d.h=!d.h;if(!d.h)delete d.h;applyEl(sel.node,d);cleanEl(p,sel.path);save();drawSel();panelDraw();return}
  case "putbackM":return;
   case "putback":if(isM(sel.path)){snap();const path=sel.path;delete SP(true).el[path];save();resetMast();apply();const n=q(path);if(n)select({kind:"el",node:n,path});else deselect();return}
@@ -624,7 +628,7 @@ function multiAct(a,v){
  return true;
 }
 function cloneItems(list,off){const gm={};return list.map(x=>{const c=JSON.parse(JSON.stringify(x));c.id=uid();if(c.g)c.g=gm[c.g]||(gm[c.g]=uid());c.x+=off;c.y+=off;return c})}
-let CLIP=lsGet(LS+"-clip",null);
+let CLIP=lsGet(LS+"-clip",null);let SHOWDEL=false;
 function paste(){if(!CLIP||!CLIP.length)return;snap();const p=P(1);const add=cloneItems(CLIP,20);
  const vs=visibleSpot(0,0);let a=1e9,b=1e9;add.forEach(x=>{a=Math.min(a,x.x);b=Math.min(b,x.y)});const top=vs.y-100;if(b<top-400||b>top+600)add.forEach(x=>x.y+=top-b);
  p.items.push(...add);save();drawItems();setTool("move");select(add.length>1?{kind:"multi",ids:add.map(x=>x.id),drill:true}:{kind:"item",id:add[0].id,drill:true});say(`Pasted ${add.length}`)}
@@ -799,7 +803,7 @@ function panelDraw(){
   if(tx)h+=sl("fs","Text size",8,120,1,d.fs||parseFloat(getComputedStyle(sel.node).fontSize)||17,"px");
   const svc=svgColors(sel.node);if(svc.length){h+=`<h4>Shape colors</h4><div class="pe-row">${svc.slice(0,14).map(c=>{const cur=(d.sv&&d.sv[c])||c;return `<label class="pe-svc" title="Change this color"><span style="background:${cur}"></span><input type="color" data-sv="${c}" value="${cur}" aria-label="Change color ${c}"></label>`}).join("")}</div><p class="pe-note">Tap a color to change it everywhere it's used in this drawing.</p>`+(d.sv?`<div class="pe-row">${btn("svreset",null,"Original shape colors",IC.reset)}</div>`:"")}
   h+=sl("s","Size",0.2,3,0.01,d.s||1,"x")+sl("r","Turn",-180,180,1,d.r||0,"°");
-  h+=`<div class="pe-row">${btn("fwd",null,"Forward",IC.fwd)}${btn("back",null,"Back",IC.back)}${btn("hide",null,d.h?"Show it again":"Hide",d.h?IC.show:IC.hide)}${btn("putback",null,"Put back",IC.reset)}</div>`;
+  h+=`<div class="pe-row">${btn("fwd",null,"Forward",IC.fwd)}${btn("back",null,"Back",IC.back)}${d.del?btn("restore",null,"Bring it back",IC.reset):btn("delel",null,"Delete",IC.trash,null,"warn")}${btn("hide",null,d.h?"Show it again":"Hide",d.h?IC.show:IC.hide)}${btn("putback",null,"Put back",IC.reset)}</div>`;
   h+=`<p class="pe-note">Drag it to move it. Corners make it bigger or smaller; side bars make it wider, narrower, taller or shorter. Drop a card on another card to swap them. Hidden parts only show while you're editing.</p>`;
  }
  b.innerHTML=h;placePanel();
@@ -849,7 +853,7 @@ bar.addEventListener("click",e=>{const b=e.target.closest("[data-b]");if(!b)retu
  else if(a==="frame")addItem({k:"pic",w:300,h:220,img:null,z:1,px:0,py:0,fit:"fill",sh:"round",bw:0,bc:"#13201f"});
  else if(a==="text")openMenu(b,mi("h",IC.text,"Heading")+mi("s",IC.text,"Subheading")+mi("p",IC.text,"A little text")+mi("w",IC.pencil,"Handwriting")+mi("n",IC.frame,"Sticky note"));
  else if(a==="shape")openMenu(b,`<div class="pe-shp">${Object.keys(SH).map(k=>`<button type="button" data-m="sh-${k}" title="${SHN[k]}" aria-label="${SHN[k]}">${shapeIcon(k)}</button>`).join("")}</div>`);
- else if(a==="more")openMenu(b,mi("save",IC.down,"Save a backup copy")+mi("load",IC.up,"Load a backup copy")+mi("tip",IC.more,"Show the how-to tip")+(API?mi("pin",IC.reset,"Type a different Editor PIN"):"")+mi("reset",IC.reset,"Reset this page"));
+ else if(a==="more")openMenu(b,mi("save",IC.down,"Save a backup copy")+mi("load",IC.up,"Load a backup copy")+mi("showdel",IC.show,SHOWDEL?"Hide deleted parts again":"Show deleted parts")+mi("tip",IC.more,"Show the how-to tip")+(API?mi("pin",IC.reset,"Type a different Editor PIN"):"")+mi("reset",IC.reset,"Reset this page"));
  else if(a==="undo")undo();else if(a==="redo")redo();else if(a==="done")setOn(false);
 });
 menu.addEventListener("click",e=>{const b=e.target.closest("[data-m]");if(!b)return;const m=b.dataset.m;closeMenus();
@@ -858,6 +862,7 @@ menu.addEventListener("click",e=>{const b=e.target.closest("[data-m]");if(!b)ret
  else if(m==="save")exportCopy();else if(m==="load")importIn.click();
  else if(m==="tip"){tip.classList.add("show")}
  else if(m==="pin"){PIN="";lsSet(LS+"-pin","");setOn(false);setOn(true)}
+ else if(m==="showdel"){SHOWDEL=!SHOWDEL;document.documentElement.classList.toggle("pe-showdel",SHOWDEL);if(SHOWDEL)say("Deleted parts show in red. Tap one, then Bring it back.");drawSel()}
  else if(m==="reset"){snap();delete E.pages[pk];save([pk]);deselect();rerender();say("Page reset. Tap Undo to bring it back.")}
 });
 document.addEventListener("pointerdown",e=>{if(!menu.hidden&&!menu.contains(e.target)&&!e.target.closest(".pe-bar"))closeMenus()},true);
@@ -880,7 +885,7 @@ pinBox.addEventListener("click",e=>{const b=e.target.closest("[data-pin]");if(!b
 pinBox.querySelector("input").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();tryPin()}});
 
 /* ---------- on / off ---------- */
-function setOn(v){if(v&&API&&!PIN){askPin();return}ON=!!v;lsSet(LS+"-on",ON);document.documentElement.classList.toggle("pe-on",ON);if(!ON){TOOL="move";placeDraw();deselect();closeMenus();panel.hidden=true;pal.hidden=true;tip.classList.remove("show")}else{palDraw();if(!lsGet(LS+"-tip",0))tip.classList.add("show")}toggleBtn();drawSel();barState()}
+function setOn(v){if(v&&API&&!PIN){askPin();return}ON=!!v;lsSet(LS+"-on",ON);if(!ON){SHOWDEL=false;document.documentElement.classList.remove("pe-showdel")}document.documentElement.classList.toggle("pe-on",ON);if(!ON){TOOL="move";placeDraw();deselect();closeMenus();panel.hidden=true;pal.hidden=true;tip.classList.remove("show")}else{palDraw();if(!lsGet(LS+"-tip",0))tip.classList.add("show")}toggleBtn();drawSel();barState()}
 function toggleBtn(){const c=document.getElementById("crumbs");if(!c)return;let b=c.querySelector(".pe-toggle");if(!b){b=document.createElement("button");b.type="button";b.className="pe-toggle";c.appendChild(b)}b.setAttribute("aria-pressed",ON);b.innerHTML=IC.pencil+(ON?"Editing":"Edit page")}
 document.addEventListener("click",e=>{const b=e.target.closest(".pe-toggle");if(b){e.preventDefault();setOn(!ON)}});
 new MutationObserver(()=>{const c=document.getElementById("crumbs");if(c&&!c.querySelector(".pe-toggle"))toggleBtn()}).observe(document.getElementById("crumbs")||document.body,{childList:true});

@@ -170,3 +170,7 @@ html:not(.pe-on) .pe-hid{display:none!important}
 .pe-topt [data-gr]{min-width:38px;justify-content:center}
 html:not(.pe-on) .pe-gridov{display:none}
 .pe-on #view{min-height:calc(100vh - 150px)}
+
+/* deleted page parts: gone, even while editing, unless "Show deleted parts" is on */
+html:not(.pe-showdel) .pe-del{display:none!important}
+.pe-showdel .pe-del{opacity:.35;outline:2px dashed #d93a2b;outline-offset:2px}
