@@ -161,3 +161,12 @@ html:not(.pe-on) .pe-hid{display:none!important}
 .pe-h[data-h="e"]{left:100%}.pe-h[data-h="w"]{left:0}
 .pe-sel.txt .pe-h[data-h="n"],.pe-sel.txt .pe-h[data-h="s"]{display:none!important}
 .pe-h[data-h="rot"]{top:calc(100% + 34px)}
+
+/* snapping guides + layout grid */
+.pe-guide.h{left:-4000px;width:9000px;height:0;top:0;border-left:0;border-top:2px dashed #ff4fa3}
+.pe-gridov{position:absolute;left:0;top:0;width:100%;pointer-events:none;z-index:-1}
+.pe-gridov i{position:absolute;top:0;bottom:0;background:#ff4fa30d;border-left:1px solid #ff4fa333;border-right:1px solid #ff4fa333}
+.pe-gridov.rows{background-image:linear-gradient(#ff4fa31f 1px,transparent 1px)}
+.pe-topt [data-gr]{min-width:38px;justify-content:center}
+html:not(.pe-on) .pe-gridov{display:none}
+.pe-on #view{min-height:calc(100vh - 150px)}

@@ -37,7 +37,7 @@ const isM=path=>/^m/.test(path||"");
 function SP(make){let p=E.pages[SITE];if(!p&&make)p=E.pages[SITE]={el:{},ord:{},items:[]};if(p){p.el=p.el||{};p.ord=p.ord||{};p.items=p.items||[]}return p}
 function PX(make){return sel&&sel.kind==="el"&&isM(sel.path)?SP(make):P(make)}
 const inRoot=t=>!!t&&(view.contains(t)||(!!MAST&&MAST.contains(t)));
-function tidy(){for(const k in E.pages){const p=E.pages[k];if(!Object.keys(p.el||{}).length&&!Object.keys(p.ord||{}).length&&!(p.items||[]).length)delete E.pages[k]}}
+function tidy(){for(const k in E.pages){const p=E.pages[k];if(!Object.keys(p.el||{}).length&&!Object.keys(p.ord||{}).length&&!(p.items||[]).length&&!p.grid)delete E.pages[k]}}
 let savedT;
 function say(m){const s=document.querySelector(".pe-bar .saved");if(!s)return;s.textContent=m;s.classList.add("show");clearTimeout(savedT);savedT=setTimeout(()=>s.classList.remove("show"),3500)}
 let lastSite=null;
@@ -134,6 +134,8 @@ const IC={
  unlock:I('<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 7.5-2"/>'),
  alL:I('<path d="M4 3v18M8 7h10M8 12h6M8 17h12"/>'),alC:I('<path d="M12 3v18M6 7h12M8 12h8M5 17h14"/>'),alR:I('<path d="M20 3v18M6 7h10M10 12h6M4 17h12"/>'),
  alT:I('<path d="M3 4h18M7 8v10M12 8v6M17 8v12"/>'),alM:I('<path d="M3 12h18M7 6v12M12 8v8M17 5v14"/>'),alB:I('<path d="M3 20h18M7 6v10M12 10v6M17 4v12"/>'),
+ distH:I('<path d="M3 4v16M21 4v16"/><rect x="8" y="8" width="3" height="8"/><rect x="13" y="8" width="3" height="8"/>'),distV:I('<path d="M4 3h16M4 21h16"/><rect x="8" y="8" width="8" height="3"/><rect x="8" y="13" width="8" height="3"/>'),
+ gridI:I('<rect x="3" y="3" width="18" height="18" rx="1"/><path d="M9 3v18M15 3v18M3 9h18M3 15h18"/>'),
  tools:I('<path d="M4 20l6-6M14 4l6 6-8 8-6-6z"/><path d="M15 3l6 6"/>')
 };
 
@@ -184,7 +186,7 @@ const q=path=>path==="v"?view:path==="m"?MAST:((isM(path)?MAST:view)||view).quer
 function pathOf(n){if(n===MAST)return "m";if(n===view)return "v";if(!n.dataset.pe){if(MAST&&MAST.contains(n))stamp(MAST,"m");else stamp(view,"v")}return n.dataset.pe}
 
 /* ---------- apply saved edits after each page draw ---------- */
-let layer,selBox,tools,guide;
+let layer,selBox,tools,guide,hguide;
 let pu=1;
 let applying=false;
 const obs=new MutationObserver(()=>{if(!applying)queueMicrotask(apply)});
@@ -236,9 +238,10 @@ function drawItems(){
  (p?p.items:[]).forEach(it=>layer.appendChild(itemNode(it)));
  selBox=document.createElement("div");selBox.className="pe-sel";selBox.hidden=true;
  selBox.innerHTML=["nw","ne","sw","se","n","e","s","w"].map(h=>`<span class="pe-h" data-h="${h}"></span>`).join("")+`<span class="pe-h" data-h="rot" title="Turn">${IC.rot}</span>`;
- guide=document.createElement("div");guide.className="pe-guide";
+ guide=document.createElement("div");guide.className="pe-guide";hguide=document.createElement("div");hguide.className="pe-guide h";
+ const gr=GR();if(gr.on){const ov=document.createElement("div");ov.className="pe-gridov";ov.style.height=Math.max(view.scrollHeight,view.offsetHeight)+"px";const cw=(1000-2*gr.m-(gr.cols-1)*gr.gap)/gr.cols;let h="";for(let i=0;i<gr.cols;i++)h+=`<i style="left:${(gr.m+i*(cw+gr.gap))*pu}px;width:${cw*pu}px"></i>`;if(gr.rows)ov.style.backgroundSize=`100% ${gr.rows*pu}px`;ov.classList.toggle("rows",!!gr.rows);ov.innerHTML=h;layer.appendChild(ov)}
  tools=document.createElement("div");tools.className="pe-tools";tools.hidden=true;
- layer.append(selBox,guide,tools);
+ layer.append(selBox,guide,hguide,tools);
 }
 function itemNode(it){
  const d=document.createElement("div");d.className="pe-item pe-"+it.k;d.dataset.id=it.id;layoutItem(d,it);return d;
@@ -319,6 +322,7 @@ function drawTools(R){
   h+=(grp?tb("ungroup",IC.multi,"Ungroup"):tb("group",IC.group,"Group (they move together)"))+tb("lock",lk?IC.unlock:IC.lock,lk?"Unlock":"Lock in place")
    +tb("al",IC.alL,"Line up left").replace('data-t="al"','data-t="al" data-v="l"')+tb("al",IC.alC,"Line up centers").replace('data-t="al"','data-t="al" data-v="c"')+tb("al",IC.alR,"Line up right").replace('data-t="al"','data-t="al" data-v="r"')
    +tb("al",IC.alT,"Line up tops").replace('data-t="al"','data-t="al" data-v="t"')+tb("al",IC.alM,"Line up middles").replace('data-t="al"','data-t="al" data-v="m"')+tb("al",IC.alB,"Line up bottoms").replace('data-t="al"','data-t="al" data-v="b"')
+   +(its.length>2?tb("dist",IC.distH,"Space evenly across").replace('data-t="dist"','data-t="dist" data-v="h"')+tb("dist",IC.distV,"Space evenly up and down").replace('data-t="dist"','data-t="dist" data-v="v"'):"")
    +tb("clip",IC.paste,"Copy to paste on another page")+tb("copy",IC.copy,"Duplicate")+tb("fwd",IC.fwd,"Bring forward")+tb("back",IC.back,"Send back")+tb("del",IC.trash,"Delete");
  }else if(it){
   h+=tb("panel",IC.sliders,"Edit box");
@@ -406,15 +410,35 @@ document.addEventListener("pointermove",e=>{
   else if(sel.kind==="item"){const it=itemOf(sel.id);g.it=it;g.s0={x:it.x,y:it.y,px:it.px||0,py:it.py||0};g.pan=adjust&&it.k==="pic";if(it.lk&&!g.pan){g.it=null;g.locked=true}}
   else{const p=PX(true),d=p.el[sel.path]=p.el[sel.path]||{};g.d=d;g.s0={x:d.x||0,y:d.y||0};sel.node.style.pointerEvents="none"}
  }
- if(g.many){g.many.forEach((x,i)=>{x.x=g.s0[i][0]+dx/pu;x.y=g.s0[i][1]+dy/pu;const n=nodeOfItem(x.id);if(n)layoutItem(n,x)});drawSel();return}
+ if(g.many){let ddx=dx/pu,ddy=dy/pu;if(!g.T){g.T=targets(new Set(g.many.map(x=>x.id)));const R=selRect();g.U={x:R.l/pu,y:R.t/pu,w:R.w/pu,h:R.h/pu}}
+  if(!e.altKey){const sn=snapBox({x:g.U.x+ddx,y:g.U.y+ddy,w:g.U.w,h:g.U.h},g.T);ddx+=sn.dx;ddy+=sn.dy;showGuides(sn.gx,sn.gy)}
+  g.many.forEach((x,i)=>{x.x=g.s0[i][0]+ddx;x.y=g.s0[i][1]+ddy;const n=nodeOfItem(x.id);if(n)layoutItem(n,x)});drawSel();return}
  if(g.locked)return;
  if(g.it&&g.pan){const it=g.it,b=imgBox(it),a=-(it.r||0)*Math.PI/180,lx=dx*Math.cos(a)-dy*Math.sin(a),ly=dx*Math.sin(a)+dy*Math.cos(a);it.px=g.s0.px+lx/b.W;it.py=g.s0.py+ly/b.H;refreshItem(it);return}
- if(g.it){const it=g.it;let x=g.s0.x+dx/pu;const y=g.s0.y+dy/pu;const c=x+it.w/2;const snapC=Math.abs(c-500)<8;if(snapC)x=500-it.w/2;guideOn(snapC);it.x=x;it.y=y;refreshItem(it);return}
+ if(g.it){const it=g.it;let x=g.s0.x+dx/pu,y=g.s0.y+dy/pu;if(!g.T)g.T=targets(new Set([it.id]));const n0=nodeOfItem(it.id),hh=it.k==="text"&&n0?n0.offsetHeight/pu:it.h;const sn=e.altKey?{dx:0,dy:0,gx:null,gy:null}:snapBox({x,y,w:it.w,h:hh},g.T);x+=sn.dx;y+=sn.dy;showGuides(sn.gx,sn.gy);it.x=x;it.y=y;refreshItem(it);return}
  if(g.d){const d=g.d;d.x=g.s0.x+dx/pu;d.y=g.s0.y+dy/pu;applyEl(sel.node,d);
-  const R=selRect();const cx=(R.l+R.w/2)/pu;const snapC=Math.abs(cx-500)<8&&Math.abs(d.x)>2;if(snapC){d.x+=500-cx;applyEl(sel.node,d)}guideOn(snapC);
+  if(!g.T)g.T=targets(null,sel.node);const R=selRect();const sn=e.altKey?{dx:0,dy:0,gx:null,gy:null}:snapBox({x:R.l/pu,y:R.t/pu,w:R.w/pu,h:R.h/pu},g.T);if(sn.dx||sn.dy){d.x+=sn.dx;d.y+=sn.dy;applyEl(sel.node,d)}showGuides(sn.gx,sn.gy);
   markDrop(e);drawSel()}
 },{passive:false});
-function guideOn(on){if(guide){guide.style.left=500*pu+"px";guide.style.top="0";guide.style.height=view.scrollHeight+"px";guide.classList.toggle("on",!!on)}}
+function guideOn(on){showGuides(on?500:null,null)}
+function showGuides(gx,gy){if(!guide)return;const H=view.scrollHeight;guide.style.top="0";guide.style.height=H+"px";guide.classList.toggle("on",gx!=null);if(gx!=null)guide.style.left=gx*pu+"px";
+ if(hguide){hguide.classList.toggle("on",gy!=null);if(gy!=null){hguide.style.top=gy*pu+"px"}}}
+/* ---------- snapping: smart guides + layout grid ---------- */
+function GR(){return Object.assign({on:false,cols:12,gap:20,m:40,rows:0,smart:true},(E.pages[SITE]||{}).grid||{})}
+const BLOCKS=".ucover,.umenu,.umenu > *,.lk,.tile,.urow,.lsec,.card,.ulist,.grid,.lside,.lmain,h2,h3,.btn";
+function targets(skipIds,skipNode){const gr=GR(),xs=[500],ys=[];
+ if(gr.on){const cw=(1000-2*gr.m-(gr.cols-1)*gr.gap)/gr.cols;for(let i=0;i<gr.cols;i++){const l=gr.m+i*(cw+gr.gap);xs.push(l,l+cw/2,l+cw)}}
+ if(gr.smart!==false){const p=P();(p?p.items:[]).forEach(it=>{if(skipIds&&skipIds.has(it.id))return;const n=nodeOfItem(it.id),h=it.k==="text"&&n?n.offsetHeight/pu:it.h;xs.push(it.x,it.x+it.w/2,it.x+it.w);ys.push(it.y,it.y+h/2,it.y+h)});
+  const vr=view.getBoundingClientRect();let k=0;for(const n of view.querySelectorAll(BLOCKS)){if(k++>120)break;if(skipNode&&(n===skipNode||n.contains(skipNode)||skipNode.contains(n)))continue;if(n.closest(".pe-layer"))continue;const r=n.getBoundingClientRect();if(!r.width||!r.height)continue;const l=(r.left-vr.left)/pu,t=(r.top-vr.top)/pu,w=r.width/pu,h=r.height/pu;xs.push(l,l+w/2,l+w);ys.push(t,t+h/2,t+h)}}
+ return {xs,ys,rows:gr.on?gr.rows:0}}
+function near(vals,list,th){let best=null;vals.forEach((v,i)=>list.forEach(t=>{const d=t-v;if(Math.abs(d)<=th&&(!best||Math.abs(d)<Math.abs(best.d)))best={d,t,i}}));return best}
+function snapBox(b,T,edges){const th=8/pu;edges=edges||"lcrtmb";
+ const xv=[],xi=[];if(edges.includes("l")){xv.push(b.x);xi.push(0)}if(edges.includes("c")){xv.push(b.x+b.w/2);xi.push(1)}if(edges.includes("r")){xv.push(b.x+b.w);xi.push(2)}
+ const yv=[];if(edges.includes("t"))yv.push(b.y);if(edges.includes("m"))yv.push(b.y+b.h/2);if(edges.includes("b"))yv.push(b.y+b.h);
+ const bx=near(xv,T.xs,th);let by=near(yv,T.ys,th);
+ if(T.rows&&edges.includes("t")){const r=Math.round(b.y/T.rows)*T.rows,d=r-b.y;if(Math.abs(d)<=th&&(!by||Math.abs(d)<Math.abs(by.d)))by={d,t:r}}
+ return {dx:bx?bx.d:0,dy:by?by.d:0,gx:bx?bx.t:null,gy:by?by.t:null}}
+function snapPt(x,y,T){const th=8/pu,bx=near([x],T.xs,th),by=near([y],T.ys,th);let gy=by?by.t:null,yy=by?y+by.d:y;if(T.rows&&!by){const r=Math.round(y/T.rows)*T.rows;if(Math.abs(r-y)<=th){yy=r;gy=r}}return {x:bx?bx.t:x,y:yy,gx:bx?bx.t:null,gy}}
 let dropT=null;
 function sibsOf(n){const par=n.parentElement;if(!par||n===MAST||par===view||par===MAST||par===document.body)return null;if(!n.matches(".lk,.tile,.urow,.btn,.umenu > *,.otr,li")&&!par.matches(".grid,.ulist,.umenu,.row,ul,ol,[class^='L-'],[class*=' L-']"))return null;const kids=[...par.children].filter(c=>c!==n&&!c.classList.contains("pe-layer"));if(kids.length<1)return null;return kids}
 function markDrop(e){
@@ -483,6 +507,10 @@ function moveHandle(e){
  const ra=(s0.r)*Math.PI/180,ddx=sx*(w-s0.w)/2,ddy=sy*(h-s0.h)/2;
  const ccx=s0.x+s0.w/2+ddx*Math.cos(ra)-ddy*Math.sin(ra),ccy=s0.y+s0.h/2+ddx*Math.sin(ra)+ddy*Math.cos(ra);
  it.w=w;it.h=h;it.x=ccx-w/2;it.y=ccy-h/2;
+ if(!(sx&&sy)&&!it.r&&!e.altKey){if(!g.T)g.T=targets(new Set([it.id]));const th=8/pu;let gx=null,gy=null;
+  if(sx>0){const b=near([it.x+it.w],g.T.xs,th);if(b){it.w+=b.d;gx=b.t}}if(sx<0){const b=near([it.x],g.T.xs,th);if(b){it.x+=b.d;it.w-=b.d;gx=b.t}}
+  if(sy>0){const b=near([it.y+it.h],g.T.ys,th);if(b){it.h+=b.d;gy=b.t}}if(sy<0){const b=near([it.y],g.T.ys,th);if(b){it.y+=b.d;it.h-=b.d;gy=b.t}}
+  showGuides(gx,gy)}
  refreshItem(it);
 }
 view.addEventListener("wheel",e=>{if(!ON||!sel||sel.kind!=="item")return;const it=itemOf(sel.id);if(!it||it.k!=="pic"||!it.img)return;const n=nodeOfItem(it.id);if(!n||!n.contains(e.target))return;e.preventDefault();snapOnce();it.z=clamp((it.z||1)*Math.exp(-e.deltaY*.0015),it.fit==="whole"?0.3:1,8);refreshItem(it);panelSync();clearTimeout(wheelT);wheelT=setTimeout(save,300)},{passive:false});
@@ -587,6 +615,9 @@ function multiAct(a,v){
  if(a==="ungroup"){snap();its.forEach(x=>delete x.g);save();drawSel();return true}
  if(a==="al"){snap();const R=selRect();const L=R.l/pu,T=R.t/pu,W=R.w/pu,H=R.h/pu;its.forEach(x=>{if(x.lk)return;const n=nodeOfItem(x.id),h=x.k==="text"&&n?n.offsetHeight/pu:x.h;
    if(v==="l")x.x=L;if(v==="r")x.x=L+W-x.w;if(v==="c")x.x=L+W/2-x.w/2;if(v==="t")x.y=T;if(v==="b")x.y=T+H-h;if(v==="m")x.y=T+H/2-h/2;refreshItem(x)});save();return true}
+ if(a==="dist"){if(its.length<3)return true;snap();const hz=v==="h",hOf=x=>{const n=nodeOfItem(x.id);return x.k==="text"&&n?n.offsetHeight/pu:x.h};const L=its.filter(x=>!x.lk).sort((a,b)=>hz?a.x-b.x:a.y-b.y);if(L.length<3)return true;
+  const first=L[0],last=L[L.length-1],span=hz?(last.x+last.w)-first.x:(last.y+hOf(last))-first.y,sum=L.reduce((t,x)=>t+(hz?x.w:hOf(x)),0),gap=(span-sum)/(L.length-1);let pos=hz?first.x:first.y;
+  L.forEach(x=>{if(hz){x.x=pos;pos+=x.w+gap}else{x.y=pos;pos+=hOf(x)+gap}refreshItem(x)});save();say("Spaced evenly");return true}
  if(a==="copy"){snap();const add=cloneItems(its,24);p.items.push(...add);save();drawItems();select({kind:"multi",ids:add.map(x=>x.id),drill:true});return true}
  if(a==="del"){snap();const ids=new Set(sel.ids);p.items=p.items.filter(x=>!ids.has(x.id));save();drawItems();deselect();return true}
  if(a==="fwd"||a==="back"){snap();const rest=p.items.filter(x=>!its.includes(x));p.items=a==="fwd"?rest.concat(its):its.concat(rest);save();drawItems();select({kind:"multi",ids:sel.ids,drill:true});return true}
@@ -599,7 +630,8 @@ function paste(){if(!CLIP||!CLIP.length)return;snap();const p=P(1);const add=clo
  p.items.push(...add);save();drawItems();setTool("move");select(add.length>1?{kind:"multi",ids:add.map(x=>x.id),drill:true}:{kind:"item",id:add[0].id,drill:true});say(`Pasted ${add.length}`)}
 
 /* ---------- Tools box: draw, cover, cut and more right on the page ---------- */
-const TOOLS=[["move","Pick and move",IC.move],["multi","Pick several",IC.multi],["cut","Cut & move",IC.cut],["text","Text",IC.text],["note","Sticky note",IC.note],["pen","Pen",IC.pen],["hl","Marker",IC.marker],["box","Box",IC.box],["cover","Cover up",IC.cover],["shape","Shape",IC.shape],["erase","Eraser",IC.erase],["pic","Picture",IC.pic],["frame","Frame",IC.frame]];
+const TOOLS=[["move","Pick and move",IC.move],["multi","Pick several",IC.multi],["cut","Cut & move",IC.cut],["text","Text",IC.text],["note","Sticky note",IC.note],["pen","Pen",IC.pen],["hl","Marker",IC.marker],["box","Box",IC.box],["cover","Cover up",IC.cover],["shape","Shape",IC.shape],["erase","Eraser",IC.erase],["pic","Picture",IC.pic],["frame","Frame",IC.frame],["grid","Snap & grid",IC.gridI]];
+let GRIDV=false;
 let TOOL="move";
 const TS=Object.assign({pen:{c:"#13201f",lw:4},hl:{c:"#ffd60a",lw:24},box:{c:"#ff5a5f",lw:4},cover:{c:"#ffffff"},shape:{sh:"circle",fill:"#3dc1d3",st:"#13201f"},text:{c:"#13201f",font:"Nunito"},note:{bg:"#ffef8a"},cut:{keep:false}},lsGet(LS+"-tools",{}));
 const saveTS=()=>lsSet(LS+"-tools",TS);
@@ -611,7 +643,7 @@ function placePal(){const w=pal.offsetWidth||240,h=pal.offsetHeight||200;let x=P
 function palDraw(){
  if(!ON||!PL.open){pal.hidden=true;return}
  pal.hidden=false;
- pal.querySelector(".pe-tgrid").innerHTML=TOOLS.map(([k,l,ic])=>`<button type="button" data-tl="${k}" aria-pressed="${TOOL===k}" title="${l}">${ic}<span>${l}</span></button>`).join("");
+ pal.querySelector(".pe-tgrid").innerHTML=TOOLS.map(([k,l,ic])=>`<button type="button" data-tl="${k}" aria-pressed="${k==="grid"?GRIDV:TOOL===k&&!GRIDV}" title="${l}">${ic}<span>${l}</span></button>`).join("");
  const o=pal.querySelector(".pe-topt");const cs=(key,cur,list)=>`<div class="pe-row">${(list||PAL).map(c=>`<button type="button" class="pe-sw" style="background:${c}" data-ts="${key}" data-v="${c}" aria-label="Color ${c}" aria-pressed="${(cur||"").toLowerCase()===c}"></button>`).join("")}<label class="pe-any"><input type="color" data-tsa="${key}" value="${/^#[0-9a-f]{6}$/i.test(cur||"")?cur:"#ff4fa3"}" aria-label="Any color"></label></div>`;
  const th=(key,vals,cur)=>`<div class="pe-row">${["Thin","Medium","Thick"].map((l,i)=>`<button type="button" class="pe-b" data-ts="${key}" data-v="${vals[i]}" aria-pressed="${cur===vals[i]}">${l}</button>`).join("")}</div>`;
  let h="";
@@ -627,12 +659,16 @@ function palDraw(){
  if(TOOL==="shape")h=`<div class="pe-shp">${Object.keys(SH).map(k=>`<button type="button" data-ts="shape.sh" data-v="${k}" title="${SHN[k]}" aria-label="${SHN[k]}" aria-pressed="${TS.shape.sh===k}">${shapeIcon(k)}</button>`).join("")}</div><h4>Fill</h4>`+cs("shape.fill",TS.shape.fill)+`<h4>Outline</h4>`+cs("shape.st",TS.shape.st)+`<p class="pe-note">Drag on the page to draw it.</p>`;
  if(TOOL==="erase")h=`<p class="pe-note">Tap or drag over things you added (drawings, notes, shapes, pictures) to erase them. Undo brings them back.</p>`;
  if(TOOL==="frame")h=`<p class="pe-note">Drag on the page to draw a picture frame, then pick a picture for it.</p>`;
+ if(GRIDV){const gr=GR(),gb=(k,v,l)=>`<button type="button" class="pe-b" data-gr="${k}" data-v="${v}" aria-pressed="${String(gr[k])===String(v)}">${l}</button>`;
+  h=`<div class="pe-row">${gb("smart",true,"Snap to other things")}${gb("smart",false,"Don't")}</div><p class="pe-note">Pink lines show when edges or centers line up. Hold Alt (Option) while dragging on a computer to skip snapping.</p>
+  <h4>Layout grid</h4><div class="pe-row">${gb("on",false,"Off")}${gb("on",true,"On")}</div>`+(gr.on?`<h4>Columns</h4><div class="pe-row">${[2,3,4,6,12].map(n=>gb("cols",n,n)).join("")}</div><h4>Space between</h4><div class="pe-row">${gb("gap",10,"Tight")}${gb("gap",20,"Normal")}${gb("gap",40,"Wide")}</div><h4>Side margins</h4><div class="pe-row">${gb("m",20,"Small")}${gb("m",40,"Normal")}${gb("m",80,"Wide")}</div><h4>Row lines</h4><div class="pe-row">${gb("rows",0,"Off")}${gb("rows",20,"Close")}${gb("rows",40,"Far")}</div><p class="pe-note">Things snap into the columns and rows. The grid only shows while you edit and is the same on every page.</p>`:`<p class="pe-note">Turn on a column grid that things snap into, like a page template.</p>`);}
  if(CLIP&&CLIP.length)h+=`<div class="pe-row"><button type="button" class="pe-b" data-tx="paste">${IC.paste}Paste (${CLIP.length})</button></div>`;
  o.innerHTML=h;placePal();
 }
 pal.addEventListener("click",e=>{
  const pl=e.target.closest("[data-pl]");if(pl){if(pl.dataset.pl==="min")PL.small=!PL.small;else{PL.open=false;setTool("move")}lsSet(LS+"-pal",PL);palDraw();barState();return}
- const tl=e.target.closest("[data-tl]");if(tl){const k=tl.dataset.tl;if(k==="pic"){choosePic(null);return}setTool(TOOL===k&&k!=="move"?"move":k);return}
+ const tl=e.target.closest("[data-tl]");if(tl){const k=tl.dataset.tl;if(k==="pic"){choosePic(null);return}if(k==="grid"){GRIDV=!GRIDV;palDraw();return}GRIDV=false;setTool(TOOL===k&&k!=="move"?"move":k);return}
+ const gb=e.target.closest("[data-gr]");if(gb){snap();const sp=SP(true);const gr=GR();let v=gb.dataset.v;v=v==="true"?true:v==="false"?false:+v;gr[gb.dataset.gr]=v;sp.grid=gr;save([SITE]);drawItems();if(sel)drawSel();palDraw();return}
  const ts=e.target.closest("[data-ts]");if(ts){const [a,b]=ts.dataset.ts.split(".");let v=ts.dataset.v;if(b==="lw")v=+v;if(b==="keep")v=!!v;TS[a][b]=v;saveTS();palDraw();return}
  const tx=e.target.closest("[data-tx]");if(tx){if(tx.dataset.tx==="paste")paste();else{const p=P();setTool("move");if(p&&p.items.length)select({kind:"multi",ids:p.items.map(x=>x.id),drill:true})}}
 });
@@ -655,23 +691,23 @@ function pushItem(it){const p=P(1);it.id=it.id||uid();p.items.push(it);return it
 let D=null;
 draw.addEventListener("pointerdown",e=>{
  if(!ON)return;e.preventDefault();e.stopPropagation();closeMenus();if(typing)endTyping();
- const pt=vpt(e);D={x0:pt.x,y0:pt.y,pid:e.pointerId,cx:e.clientX,cy:e.clientY};try{draw.setPointerCapture(e.pointerId)}catch(x){}
+ let pt=vpt(e);const DT=(TOOL==="pen"||TOOL==="hl"||TOOL==="erase"||TOOL==="multi")?null:targets();if(DT&&!e.altKey){const sp=snapPt(pt.x,pt.y,DT);pt={x:sp.x,y:sp.y};showGuides(sp.gx,sp.gy)}D={x0:pt.x,y0:pt.y,pid:e.pointerId,cx:e.clientX,cy:e.clientY,T:DT};try{draw.setPointerCapture(e.pointerId)}catch(x){}
  if(TOOL==="pen"||TOOL==="hl"){D.pts=[pt.x,pt.y];D.svg=document.createElementNS("http://www.w3.org/2000/svg","svg");D.svg.setAttribute("class","pe-live");D.path=document.createElementNS("http://www.w3.org/2000/svg","path");const T=TS[TOOL];D.path.setAttribute("fill","none");D.path.setAttribute("stroke",T.c);D.path.setAttribute("stroke-width",T.lw*pu);D.path.setAttribute("stroke-linecap","round");D.path.setAttribute("stroke-linejoin","round");if(TOOL==="hl")D.path.setAttribute("stroke-opacity",".4");D.svg.appendChild(D.path);draw.appendChild(D.svg);return}
  if(TOOL==="erase"){snap();D.n=0;eraseAt(e);return}
  if(TOOL==="multi"){const it=itemUnder(e);if(it){if(sel&&sel.kind==="multi"&&sel.ids.includes(it.id)&&!e.shiftKey){D.mv=true;D.its=sel.ids.map(itemOf).filter(x=>x&&!x.lk);D.s0=D.its.map(x=>[x.x,x.y])}else D.tog=it.id;return}}
  D.box=document.createElement("div");D.box.className="pe-rub"+(TOOL==="cut"?" cut":"");draw.appendChild(D.box);
 });
 draw.addEventListener("pointermove",e=>{
- if(!D||e.pointerId!==D.pid)return;const pt=vpt(e);
+ if(!D||e.pointerId!==D.pid)return;let pt=vpt(e);
  if(D.pts){const a=D.pts,lx=a[a.length-2],ly=a[a.length-1];if(Math.hypot(pt.x-lx,pt.y-ly)>1.2){a.push(+pt.x.toFixed(1),+pt.y.toFixed(1));let d="M"+a[0]*pu+" "+a[1]*pu;for(let i=2;i<a.length;i+=2)d+="L"+a[i]*pu+" "+a[i+1]*pu;D.path.setAttribute("d",d)}return}
  if(TOOL==="erase"){eraseAt(e);return}
  if(D.mv){if(!D.started){snap();D.started=true}const dx=pt.x-D.x0,dy=pt.y-D.y0;D.its.forEach((x,i)=>{x.x=D.s0[i][0]+dx;x.y=D.s0[i][1]+dy;const n=nodeOfItem(x.id);if(n)layoutItem(n,x)});drawSel();return}
- if(D.box){const r={x:Math.min(pt.x,D.x0),y:Math.min(pt.y,D.y0),w:Math.abs(pt.x-D.x0),h:Math.abs(pt.y-D.y0)};D.r=r;Object.assign(D.box.style,{left:r.x*pu+"px",top:r.y*pu+"px",width:r.w*pu+"px",height:r.h*pu+"px"})}
+ if(D.box){if(D.T&&!e.altKey){const sp=snapPt(pt.x,pt.y,D.T);pt.x=sp.x;pt.y=sp.y;showGuides(sp.gx,sp.gy)}const r={x:Math.min(pt.x,D.x0),y:Math.min(pt.y,D.y0),w:Math.abs(pt.x-D.x0),h:Math.abs(pt.y-D.y0)};D.r=r;Object.assign(D.box.style,{left:r.x*pu+"px",top:r.y*pu+"px",width:r.w*pu+"px",height:r.h*pu+"px"})}
 });
 draw.addEventListener("pointerup",endDraw);draw.addEventListener("pointercancel",endDraw);
 function eraseAt(e){const it=itemUnder(e);if(it&&!it.lk){const p=P();p.items=p.items.filter(x=>x!==it);D.n++;if(sel&&(sel.id===it.id||(sel.ids||[]).includes(it.id)))deselect(true);drawItems()}}
 function endDraw(e){
- if(!D||e.pointerId!==D.pid)return;const d=D;D=null;if(d.box)d.box.remove();if(d.svg)d.svg.remove();
+ if(!D||e.pointerId!==D.pid)return;const d=D;D=null;showGuides(null,null);if(d.box)d.box.remove();if(d.svg)d.svg.remove();
  if(d.pts){if(d.pts.length<2)return;snap();const a=d.pts,T=TS[TOOL],m=T.lw/2;let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(let i=0;i<a.length;i+=2){x0=Math.min(x0,a[i]);x1=Math.max(x1,a[i]);y0=Math.min(y0,a[i+1]);y1=Math.max(y1,a[i+1])}
   x0-=m;y0-=m;x1+=m;y1+=m;const w=Math.max(4,x1-x0),h=Math.max(4,y1-y0);const pts=[];for(let i=0;i<a.length;i+=2)pts.push(Math.round((a[i]-x0)/w*1000),Math.round((a[i+1]-y0)/h*1000));
   pushItem({k:"ink",x:x0,y:y0,w,h,pts,c:T.c,lw:T.lw,hl:TOOL==="hl"});save();drawItems();return}
