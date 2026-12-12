@@ -136,6 +136,8 @@ const IC={
  alT:I('<path d="M3 4h18M7 8v10M12 8v6M17 8v12"/>'),alM:I('<path d="M3 12h18M7 6v12M12 8v8M17 5v14"/>'),alB:I('<path d="M3 20h18M7 6v10M12 10v6M17 4v12"/>'),
  distH:I('<path d="M3 4v16M21 4v16"/><rect x="8" y="8" width="3" height="8"/><rect x="13" y="8" width="3" height="8"/>'),distV:I('<path d="M4 3h16M4 21h16"/><rect x="8" y="8" width="8" height="3"/><rect x="8" y="13" width="8" height="3"/>'),
  gridI:I('<rect x="3" y="3" width="18" height="18" rx="1"/><path d="M9 3v18M15 3v18M3 9h18M3 15h18"/>'),
+ openI:I('<path d="M14 4h6v6M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>'),
+ backI:I('<path d="M15 6l-6 6 6 6"/>'),
  tools:I('<path d="M4 20l6-6M14 4l6 6-8 8-6-6z"/><path d="M15 3l6 6"/>')
 };
 
@@ -177,6 +179,8 @@ function isTexty(n){
 }
 let mastHTML=MAST?MAST.innerHTML:"";
 function resetMast(){if(!MAST)return;MAST.removeAttribute("style");MAST.classList.remove("pe-hid");MAST.innerHTML=mastHTML;MAST.querySelectorAll("*").forEach(n=>{n.removeAttribute("data-pe")});stamp(MAST,"m")}
+const CLICKY='a[href],button,[data-go],[data-act],[onclick],[role="button"],summary,.lk,.tile,.urow,label[for]';
+function clickableOf(n){if(!n||n===MAST||n===view)return null;const c=n.closest(CLICKY);return c&&inRoot(c)&&!c.closest(".pe-layer")?c:null}
 function selectable(n){if(n&&n===MAST)return true;return n&&n!==view&&n.nodeType===1&&inRoot(n)&&!n.closest(".pe-layer")&&(n.matches(CARD)||isTexty(n))}
 function chainOf(t){const a=[];for(let n=t;n&&n!==view;n=n.parentElement){if(n.closest&&n.closest("svg")&&n.tagName.toLowerCase()!=="svg"){continue}if(selectable(n))a.push(n);if(n===MAST)break}return a}
 
@@ -338,6 +342,7 @@ function drawTools(R){
   if(d.del){tools.innerHTML=tb("restore",IC.reset,"Bring it back");tools.hidden=false;const tw0=tools.offsetWidth;tools.style.left=clamp(R.l+R.w/2-tw0/2,-4,Math.max(0,view.clientWidth-tw0+4))+"px";tools.style.top=Math.max(-60,R.t-tools.offsetHeight-12)+"px";return}
   h+=d.h?tb("hide",IC.show,"Show it again"):tb("hide",IC.hide,"Hide");
   h+=tb("delel",IC.trash,"Delete");
+  if(clickableOf(sel.node))h=tb("open",IC.openI,"Open it (go there)")+h;
   h+=tb("putback",IC.reset,"Put back how it was");
  }
  tools.innerHTML=h;tools.hidden=false;
@@ -517,11 +522,15 @@ function moveHandle(e){
 }
 view.addEventListener("wheel",e=>{if(!ON||!sel||sel.kind!=="item")return;const it=itemOf(sel.id);if(!it||it.k!=="pic"||!it.img)return;const n=nodeOfItem(it.id);if(!n||!n.contains(e.target))return;e.preventDefault();snapOnce();it.z=clamp((it.z||1)*Math.exp(-e.deltaY*.0015),it.fit==="whole"?0.3:1,8);refreshItem(it);panelSync();clearTimeout(wheelT);wheelT=setTimeout(save,300)},{passive:false});
 let wheelT;
+/* opening buttons while editing: the click goes through, editing stays on */
+let passClick=false;
+function openIt(n){const c=clickableOf(n);if(!c)return;if(typing)endTyping();deselect();passClick=true;try{c.click()}finally{passClick=false}setTimeout(()=>{apply();window.scrollTo({top:0})},30)}
 /* file pickers must open from a real click (iPhone and Chrome need that) */
 let clickAct=null,clickT;
 function onClick(f){clickAct=f;clearTimeout(clickT);clickT=setTimeout(()=>{if(clickAct){const x=clickAct;clickAct=null;x()}},450)}
 /* stop taps on the page from opening games while editing */
-["click","dblclick","contextmenu","submit"].forEach(ev=>document.addEventListener(ev,e=>{if(!ON)return;const t=e.target;if(inUI(t))return;if(inRoot(t)){e.preventDefault();e.stopPropagation();if(ev==="click"&&clickAct){const x=clickAct;clickAct=null;clearTimeout(clickT);x()}}},true));
+["click","dblclick","contextmenu","submit"].forEach(ev=>document.addEventListener(ev,e=>{if(!ON||passClick)return;const t=e.target;if(inUI(t))return;
+ if(ev==="click"&&(e.metaKey||e.ctrlKey)&&inRoot(t)&&clickableOf(t)&&!t.closest(".pe-draw")){e.preventDefault();e.stopPropagation();openIt(t);return}if(inRoot(t)){e.preventDefault();e.stopPropagation();if(ev==="click"&&clickAct){const x=clickAct;clickAct=null;clearTimeout(clickT);x()}}},true));
 document.addEventListener("dragstart",e=>{if(ON&&inRoot(e.target))e.preventDefault()},true);
 document.addEventListener("keydown",e=>{
  if(!ON)return;
@@ -561,6 +570,7 @@ function act(a,v){
   case "copy":{snap();const c=JSON.parse(JSON.stringify(it));c.id=uid();c.x+=24;c.y+=24;p.items.push(c);save();drawItems();select({kind:"item",id:c.id});return}
   case "fwd":case "back":{snap();const up=a==="fwd";if(it){const i=p.items.indexOf(it);p.items.splice(i,1);if(up)p.items.push(it);else p.items.unshift(it);save();drawItems();select({kind:"item",id:it.id})}else{d.z=(d.z||0)+(up?1:-1);if(!d.z)delete d.z;applyEl(sel.node,d);cleanEl(p,sel.path);save();drawSel()}return}
   case "del":{snap();p.items=p.items.filter(x=>x!==it);save();drawItems();deselect();return}
+  case "open":{openIt(sel.node);return}
   case "delel":{snap();d.del=true;applyEl(sel.node,d);save();deselect();say("Deleted. Undo, or More > Show deleted parts, brings it back.");return}
   case "restore":{snap();delete d.del;applyEl(sel.node,d);cleanEl(p,sel.path);save();drawSel();panelDraw();say("Brought back");return}
   case "hide":{snap();d.h=!d.h;if(!d.h)delete d.h;applyEl(sel.node,d);cleanEl(p,sel.path);save();drawSel();panelDraw();return}
@@ -836,9 +846,9 @@ panel.addEventListener("change",e=>{if(e.target.dataset.ca||e.target.dataset.sv)
 /* ---------- bottom edit bar + menus ---------- */
 const bar=document.createElement("div");bar.className="pe-bar";bar.setAttribute("role","toolbar");bar.setAttribute("aria-label","Edit page");
 const bb=(a,icon,lab,cls)=>`<button type="button" data-b="${a}"${cls?` class="${cls}"`:""} title="${lab}">${icon}<span>${lab}</span></button>`;
-bar.innerHTML=bb("tools",IC.tools,"Tools")+bb("pic",IC.pic,"Picture")+bb("text",IC.text,"Text")+bb("paste",IC.paste,"Paste")+`<span class="sep"></span>`+bb("undo",IC.undo,"Undo")+bb("redo",IC.redo,"Redo")+bb("more",IC.more,"More")+`<span class="saved" aria-live="polite"></span>`+bb("done",IC.check,"Done","done");
+bar.innerHTML=bb("goback",IC.backI,"Back")+bb("tools",IC.tools,"Tools")+bb("pic",IC.pic,"Picture")+bb("text",IC.text,"Text")+bb("paste",IC.paste,"Paste")+`<span class="sep"></span>`+bb("undo",IC.undo,"Undo")+bb("redo",IC.redo,"Redo")+bb("more",IC.more,"More")+`<span class="saved" aria-live="polite"></span>`+bb("done",IC.check,"Done","done");
 document.body.appendChild(bar);
-const tip=document.createElement("div");tip.className="pe-tip";tip.innerHTML=`Tap anything to pick it. Tap it again to type new words. Drag to move, corner dots to resize. The Tools box has the pen, marker, sticky notes, cut and more. Everything saves by itself.<button type="button">Got it</button>`;document.body.appendChild(tip);
+const tip=document.createElement("div");tip.className="pe-tip";tip.innerHTML=`Tap anything to pick it. Tap it again to type new words. Drag to move, corner dots to resize. To go into a button, pick it and tap Open; Back on the bottom bar returns. The Tools box has the pen, marker, sticky notes, cut and more. Everything saves by itself.<button type="button">Got it</button>`;document.body.appendChild(tip);
 tip.querySelector("button").addEventListener("click",()=>{tip.classList.remove("show");lsSet(LS+"-tip",1)});
 const menu=document.createElement("div");menu.className="pe-menu";menu.hidden=true;document.body.appendChild(menu);
 function closeMenus(){menu.hidden=true}
@@ -847,6 +857,7 @@ function barState(){const u=bar.querySelector('[data-b="undo"]'),r=bar.querySele
 const mi=(a,icon,lab)=>`<button type="button" data-m="${a}">${icon||""}${lab}</button>`;
 bar.addEventListener("click",e=>{const b=e.target.closest("[data-b]");if(!b)return;const a=b.dataset.b;
  if(a!=="more"&&a!=="text"&&a!=="shape")closeMenus();
+ if(a==="goback"){deselect();history.back();return}
  if(a==="tools"){PL.open=!PL.open;if(PL.open)PL.small=false;lsSet(LS+"-pal",PL);if(!PL.open)setTool("move");palDraw();barState();return}
  if(a==="paste"){paste();return}
  if(a==="pic")choosePic(null);
