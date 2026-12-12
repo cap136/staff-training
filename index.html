@@ -298,6 +298,7 @@ a.say,a.btn{text-decoration:none;display:inline-flex;align-items:center}
 .pmenu{position:relative;margin-left:auto}.pmenu summary{list-style:none;border:2px solid var(--line);background:var(--card);border-radius:10px;padding:6px 12px;min-height:44px;display:flex;align-items:center;cursor:pointer}.pmenu summary::-webkit-details-marker{display:none}.pmenu summary::after{content:"▾";margin-left:6px}
 .pmenu>div{position:absolute;right:0;top:calc(100% + 6px);z-index:20;background:var(--card);border:3px solid var(--line);border-radius:12px;padding:8px;display:grid;gap:6px;min-width:250px;box-shadow:4px 4px 0 var(--line)}.pmenu>div button{text-align:left}
 .pmenu+.adapt{margin-left:0!important}
+.crumbs .pboard{border:2px solid var(--line);background:var(--card);color:inherit;border-radius:10px;padding:6px 12px;min-height:44px;font-weight:900;text-decoration:none;display:inline-flex;align-items:center}
 .crumbs .adapt{margin-left:auto;background:var(--yel);color:#13201f;border-color:#13201f}
 .ico{width:44px;height:44px;flex:none;display:inline-grid;place-items:center}.ico svg,.ico img{width:100%;height:100%;object-fit:contain;border-radius:8px}
 .opts .opt{display:flex;align-items:center;gap:12px}
@@ -395,7 +396,7 @@ let cur=null; // current game state
 
 /* ---------- views ---------- */
 function crumbs(l,g){
- const u=l&&(l.u||l);$("#crumbs").innerHTML=(!l?"":`<button data-go="">All units</button>${l.u?`<button data-go="u${u.n}">Unit ${u.n}</button>`:""}${g?`<button data-go="l${l.n}">Lesson ${l.n}: ${esc(l.t)}</button>`:""}`)+(g&&g.ty!=="sheet"&&g.ty!=="cards"&&g.ty!=="res"?`<details class="pmenu"><summary>Print</summary><div><button data-go="l${l.n}-cards-${g.id}">Answer cards for this activity</button><button data-go="l${l.n}-sheet-${g.id}">Make it a worksheet</button></div></details>`:"")+`<button class="adapt" data-act="adopen">Adapt${AD.edit?": picture mode on":""}</button>`;
+ const u=l&&(l.u||l);$("#crumbs").innerHTML=(!l?"":`<button data-go="">All units</button>${l.u?`<button data-go="u${u.n}">Unit ${u.n}</button>`:""}${g?`<button data-go="l${l.n}">Lesson ${l.n}: ${esc(l.t)}</button>`:""}`)+(g&&g.ty!=="sheet"&&g.ty!=="cards"&&g.ty!=="res"?`<details class="pmenu"><summary>Print</summary><div><button data-go="l${l.n}-cards-${g.id}">Answer cards for this activity</button><button data-go="l${l.n}-sheet-${g.id}">Make it a worksheet</button></div></details>`:"")+`<button class="adapt" data-act="adopen">Adapt${AD.edit?": picture mode on":""}</button><a class="pboard" href="board.html">Page Board</a>`;
 }
 function home(){
  crumbs();
