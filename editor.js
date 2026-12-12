@@ -164,7 +164,7 @@ const PAL=["#13201f","#ffffff","#9aa5a4","#0d8f8a","#3dc1d3","#4b8bff","#9b6bff"
 const FONTS=[["Nunito","Nunito,system-ui,sans-serif"],["Lilita One","'Lilita One',Impact,sans-serif"],["Easy to read","'Atkinson Hyperlegible',system-ui,sans-serif"],["Handwriting","'Patrick Hand','Comic Sans MS',cursive"],["Classic","Georgia,'Times New Roman',serif"]];
 
 /* ---------- what can be picked on the page ---------- */
-const CARD="button,a[href],.lk,.tile,.urow,.btn,.umenu > *,.art,.ucover,.lside,.otr,img,.sitpic,.ws,.die,figure";
+const CARD="button,a[href],svg,.burst,.lk,.tile,.urow,.btn,.umenu > *,.art,.ucover,.lside,.otr,img,.sitpic,.ws,.die,figure";
 const TEXTSEL="h1,h2,h3,h4,h5,h6,p,li,td,th,label,b,strong,em,.chip,.n,.meta,.unum,.lede,span,a,button,div,summary,caption,figcaption,dt,dd";
 const INLINE=/^(B|I|EM|STRONG|BR|SMALL|U|SUB|SUP)$/;
 function isTexty(n){
@@ -174,14 +174,14 @@ function isTexty(n){
  return true;
 }
 let mastHTML=MAST?MAST.innerHTML:"";
-function resetMast(){if(!MAST)return;MAST.innerHTML=mastHTML;MAST.querySelectorAll("*").forEach(n=>{n.removeAttribute("data-pe")});stamp(MAST,"m")}
-function selectable(n){return n&&n!==view&&n!==MAST&&n.nodeType===1&&inRoot(n)&&!n.closest(".pe-layer")&&(n.matches(CARD)||isTexty(n))}
-function chainOf(t){const a=[];for(let n=t;n&&n!==view&&n!==MAST;n=n.parentElement){if(n.closest&&n.closest("svg")&&n.tagName.toLowerCase()!=="svg"){continue}if(selectable(n))a.push(n)}return a}
+function resetMast(){if(!MAST)return;MAST.removeAttribute("style");MAST.classList.remove("pe-hid");MAST.innerHTML=mastHTML;MAST.querySelectorAll("*").forEach(n=>{n.removeAttribute("data-pe")});stamp(MAST,"m")}
+function selectable(n){if(n&&n===MAST)return true;return n&&n!==view&&n.nodeType===1&&inRoot(n)&&!n.closest(".pe-layer")&&(n.matches(CARD)||isTexty(n))}
+function chainOf(t){const a=[];for(let n=t;n&&n!==view;n=n.parentElement){if(n.closest&&n.closest("svg")&&n.tagName.toLowerCase()!=="svg"){continue}if(selectable(n))a.push(n);if(n===MAST)break}return a}
 
 /* ---------- stamping: every part of the page gets a stable name ---------- */
 function stamp(root,base){let i=0;for(const c of root.children){if(c.classList.contains("pe-layer")||c.classList.contains("pe-draw"))continue;if(!c.dataset.pe){let p=base+"."+i,k=0;while(document.querySelector(`[data-pe="${p}"]`))p=base+"."+i+"n"+(++k);c.dataset.pe=p}if(c.tagName.toLowerCase()!=="svg"&&c.tagName!=="SCRIPT"&&c.tagName!=="STYLE")stamp(c,c.dataset.pe);i++}}
 const q=path=>path==="v"?view:path==="m"?MAST:((isM(path)?MAST:view)||view).querySelector(`[data-pe="${CSS.escape(path)}"]`);
-function pathOf(n){if(!n.dataset.pe){if(MAST&&MAST.contains(n))stamp(MAST,"m");else stamp(view,"v")}return n.dataset.pe}
+function pathOf(n){if(n===MAST)return "m";if(n===view)return "v";if(!n.dataset.pe){if(MAST&&MAST.contains(n))stamp(MAST,"m");else stamp(view,"v")}return n.dataset.pe}
 
 /* ---------- apply saved edits after each page draw ---------- */
 let layer,selBox,tools,guide;
@@ -220,7 +220,12 @@ function applyEl(n,d){
  if(d.f!=null)n.style.background=d.f==="none"?"transparent":d.f;else n.style.background="";
  if(d.fs)n.style.fontSize=d.fs+"px";else n.style.fontSize="";
  n.classList.toggle("pe-hid",!!d.h);
+ if(d.sv||n.dataset.peSv){const map=d.sv||{};svgParts(n).forEach(el=>{for(const a of ["fill","stroke"]){const o=normC(el.getAttribute(a));el.style[a]=o&&map[o]?map[o]:""}});if(d.sv)n.dataset.peSv="1";else delete n.dataset.peSv}
 }
+function svgParts(n){const out=[];if(n.tagName&&n.tagName.toLowerCase()!=="svg"&&!n.querySelector("svg"))return out;(n.matches("svg *,svg")?[n]:[]).concat([...n.querySelectorAll("svg, svg *")]).forEach(el=>{if(el.hasAttribute("fill")||el.hasAttribute("stroke"))out.push(el)});return out}
+const _cx=document.createElement("canvas").getContext("2d");
+function normC(c){if(!c)return "";c=String(c).trim().toLowerCase();if(!c||c==="none"||c==="transparent"||c==="currentcolor"||c.startsWith("url("))return "";_cx.fillStyle="#000";_cx.fillStyle=c;const v=_cx.fillStyle;return /^#[0-9a-f]{6}$/.test(v)?v:""}
+function svgColors(n){const set=[];svgParts(n).forEach(el=>{for(const a of ["fill","stroke"]){const c=normC(el.getAttribute(a));if(c&&!set.includes(c))set.push(c)}});return set}
 
 /* ---------- added things: picture frames, text, shapes ---------- */
 const itemOf=id=>{const p=P();return p&&p.items.find(x=>x.id===id)};
@@ -357,7 +362,7 @@ let g=null;const ptrs=new Map();
 function inUI(t){return t.closest&&t.closest(".pe-bar,.pe-panel,.pe-pal,.pe-menu,.pe-tools,.pe-tip,.pe-toggle")}
 function hit(t){
  const itn=t.closest&&t.closest(".pe-item");if(itn&&view.contains(itn))return {kind:"item",id:itn.dataset.id};
- if(!inRoot(t)||t===view||t===MAST||t===layer)return null;
+ if(!inRoot(t)||t===view||t===layer)return null;
  const ch=chainOf(t);if(!ch.length)return null;
  if(sel&&sel.kind==="el"){const i=ch.indexOf(sel.node);if(i>0)return {kind:"el",node:ch[i-1]};if(i===0)return {kind:"el",node:ch[0]}}
  const card=[...ch].reverse().find(n=>n.matches(".lk,.tile,.urow,.btn,.umenu > *,.otr,.ws"));
@@ -409,7 +414,7 @@ document.addEventListener("pointermove",e=>{
 },{passive:false});
 function guideOn(on){if(guide){guide.style.left=500*pu+"px";guide.style.top="0";guide.style.height=view.scrollHeight+"px";guide.classList.toggle("on",!!on)}}
 let dropT=null;
-function sibsOf(n){const par=n.parentElement;if(!par||par===view||par===MAST)return null;if(!n.matches(".lk,.tile,.urow,.btn,.umenu > *,.otr,li")&&!par.matches(".grid,.ulist,.umenu,.row,ul,ol,[class^='L-'],[class*=' L-']"))return null;const kids=[...par.children].filter(c=>c!==n&&!c.classList.contains("pe-layer"));if(kids.length<1)return null;return kids}
+function sibsOf(n){const par=n.parentElement;if(!par||n===MAST||par===view||par===MAST||par===document.body)return null;if(!n.matches(".lk,.tile,.urow,.btn,.umenu > *,.otr,li")&&!par.matches(".grid,.ulist,.umenu,.row,ul,ol,[class^='L-'],[class*=' L-']"))return null;const kids=[...par.children].filter(c=>c!==n&&!c.classList.contains("pe-layer"));if(kids.length<1)return null;return kids}
 function markDrop(e){
  if(dropT)dropT.classList.remove("pe-hov");dropT=null;
  const sibs=sibsOf(sel.node);if(!sibs)return;
@@ -527,6 +532,7 @@ function act(a,v){
   case "ital":{snap();it.it=!it.it;save();refreshItem(it);panelDraw();return}
   case "align":{snap();it.al=v;save();refreshItem(it);panelDraw();return}
   case "hol":{snap();it.hol=!it.hol;if(it.hol&&!it.sw)it.sw=4;save();refreshItem(it);panelDraw();return}
+  case "svreset":{if(sel.kind!=="el")return;snap();const p2=PX(true),d2=p2.el[sel.path];if(d2){delete d2.sv;applyEl(sel.node,d2);cleanEl(p2,sel.path)}save();panelDraw();return}
   case "nopic":{snap();it.img=null;save();refreshItem(it);panelDraw();return}
  }
 }
@@ -737,11 +743,13 @@ function panelDraw(){
   h+=`<div class="pe-row">${btn("copy",null,"Duplicate",IC.copy)}${btn("fwd",null,"Forward",IC.fwd)}${btn("back",null,"Back",IC.back)}${btn("del",null,"Delete",IC.trash,null,"warn")}</div>`;
  }else if(sel.kind==="el"){
   const d=(PX()||{el:{}}).el[sel.path]||{},tx=isTexty(sel.node);
-  title.textContent=tx?"Words on the page":"Part of the page";
+  title.textContent=sel.node===MAST?"Top header":tx?"Words on the page":svgColors(sel.node).length?"Drawing":"Part of the page";
   if(tx)h+=`<div class="pe-row">${btn("type",null,"Type new words",IC.type)}</div>`;
-  h+=`<h4>${tx?"Text color":"Text color inside"}</h4>`+sw("c",d.c,true);
+  const drawingOnly=sel.node.matches("svg,.art,.burst,.die");
+  if(!drawingOnly)h+=`<h4>${tx?"Text color":"Text color inside"}</h4>`+sw("c",d.c,true);
   h+=`<h4>Fill</h4>`+sw("f",d.f,true);
   if(tx)h+=sl("fs","Text size",8,120,1,d.fs||parseFloat(getComputedStyle(sel.node).fontSize)||17,"px");
+  const svc=svgColors(sel.node);if(svc.length){h+=`<h4>Shape colors</h4><div class="pe-row">${svc.slice(0,14).map(c=>{const cur=(d.sv&&d.sv[c])||c;return `<label class="pe-svc" title="Change this color"><span style="background:${cur}"></span><input type="color" data-sv="${c}" value="${cur}" aria-label="Change color ${c}"></label>`}).join("")}</div><p class="pe-note">Tap a color to change it everywhere it's used in this drawing.</p>`+(d.sv?`<div class="pe-row">${btn("svreset",null,"Original shape colors",IC.reset)}</div>`:"")}
   h+=sl("s","Size",0.2,3,0.01,d.s||1,"x")+sl("r","Turn",-180,180,1,d.r||0,"°");
   h+=`<div class="pe-row">${btn("fwd",null,"Forward",IC.fwd)}${btn("back",null,"Back",IC.back)}${btn("hide",null,d.h?"Show it again":"Hide",d.h?IC.show:IC.hide)}${btn("putback",null,"Put back",IC.reset)}</div>`;
   h+=`<p class="pe-note">Drag it to move it. Drop a card on another card to swap them. Hidden parts only show while you're editing.</p>`;
@@ -756,6 +764,7 @@ panel.addEventListener("click",e=>{
 panel.addEventListener("input",e=>{
  const t=e.target;if(!sel||sel.kind==="multi")return;
  if(t.dataset.ca){setColorLive(t.dataset.ca,t.value);return}
+ if(t.dataset.sv&&sel.kind==="el"){snapOnce();const p=PX(true),d=p.el[sel.path]=p.el[sel.path]||{};d.sv=d.sv||{};d.sv[t.dataset.sv]=t.value;applyEl(sel.node,d);const sp=t.previousElementSibling;if(sp)sp.style.background=t.value;clearTimeout(slT);slT=setTimeout(save,250);return}
  const k=t.dataset.s;if(!k)return;const v=+t.value;snapOnce();
  if(t.nextElementSibling)t.nextElementSibling.textContent=(Math.round(v*100)/100)+({z:"x",s:"x",r:"°",fs:sel.kind==="el"?"px":""}[k]||"");
  if(sel.kind==="item"){const it=itemOf(sel.id);it[k]=v;refreshItem(it)}
@@ -764,7 +773,7 @@ panel.addEventListener("input",e=>{
 });
 let slT;
 function setColorLive(key,val){if(!sel)return;snapOnce();if(sel.kind==="item"){const it=itemOf(sel.id);it[key]=val;if(key==="bc"&&!it.bw)it.bw=4;if(key==="st"&&!it.sw)it.sw=4;refreshItem(it)}else{const p=PX(true),d=p.el[sel.path]=p.el[sel.path]||{};d[key]=val;applyEl(sel.node,d)}clearTimeout(slT);slT=setTimeout(save,250)}
-panel.addEventListener("change",e=>{if(e.target.dataset.ca)panelDraw()});
+panel.addEventListener("change",e=>{if(e.target.dataset.ca||e.target.dataset.sv)panelDraw()});
 /* drag the edit box by its top bar; double-tap the bar to tuck it back in the corner */
 (()=>{const bar=panel.querySelector(".pe-ph2");let d=null,lastTap=0;
  bar.addEventListener("pointerdown",e=>{if(e.target.closest("button"))return;const n=Date.now();if(n-lastTap<300){PP.x=null;PP.y=null;lsSet(LS+"-panel",PP);placePanel();lastTap=0;return}lastTap=n;const r=panel.getBoundingClientRect();d={dx:e.clientX-r.left,dy:e.clientY-r.top};bar.setPointerCapture(e.pointerId);e.preventDefault()});
