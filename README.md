@@ -20,6 +20,6 @@ Live site: https://cap136.github.io/staff-training/
 Ways to respond and warm-up ideas adapted from the OTR Mini Poster and OTR Slide Template Menu (St. Croix River Education District, CC BY-NC-SA 4.0).
 
 ## Save points
-- **Save point 1 – Start (Dec 12, 2026):** git tag `save-point-1`. Page edits frozen in the sheet tab "Save point – Save point 1 - Start (Dec 12, 2026 2.32 PM)". Everything after this is listed in the sheet's Change Log tab (newest at the top) and in the Code Log.
+- **Save point 1 – Start (Dec 12, 2026):** branch `save-point-1` on GitHub (frozen copy of the code; do not edit it). Page edits frozen in the sheet tab "Save point – Save point 1 - Start (Dec 12, 2026 2.32 PM)". Everything after this is listed in the sheet's Change Log tab (newest at the top) and in the Code Log.
 - Make a new save point or go back to one on the site: Edit page > More > Save points. Going back first saves the current edits as their own save point ("Before going back").
 - Code: compare any later version with `git diff save-point-1`, or browse it at https://github.com/cap136/staff-training/tree/save-point-1
