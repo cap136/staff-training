@@ -7,11 +7,15 @@
    - Add picture frames (slide, zoom and crop the picture inside the frame), text and shapes.
    - Undo / Redo. Nothing to save: every change saves as you go, on this device.
    - "Save a copy" / "Load a copy" moves your edits to another device.
-   Edits are stored per page (the part of the address after #). */
+   Edits are stored per page (the part of the address after #).
+   v2: edits and pictures save to the "Staff Training – Page Edits" Google Sheet (through its
+   Apps Script web app, API below), so every phone and computer matches. Saving needs the
+   Editor PIN from the sheet's Settings tab (typed once per device); anyone can view. */
 (function(){
 "use strict";
 const view=document.getElementById("view");if(!view)return;
 const LS="stt-pe",DB="stt-pe";
+const API="https://script.google.com/macros/s/AKfycbwV3zygeFlEQ8-wmbO-m1EWiYX3uxbj5nOVFd6Sperlqf635dt68m2AvJhkKLx1ERMK/exec";  /* Apps Script web app link for the Page Edits sheet; empty = save on this device only */
 const $=(s,r)=>(r||document).querySelector(s);
 const esc=t=>String(t==null?"":t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
 const norm=t=>String(t||"").replace(/\s+/g," ").trim();
@@ -29,12 +33,45 @@ function P(make){let p=E.pages[pk];if(!p&&make)p=E.pages[pk]={el:{},ord:{},items
 function tidy(){for(const k in E.pages){const p=E.pages[k];if(!Object.keys(p.el||{}).length&&!Object.keys(p.ord||{}).length&&!(p.items||[]).length)delete E.pages[k]}}
 let savedT;
 function say(m){const s=document.querySelector(".pe-bar .saved");if(!s)return;s.textContent=m;s.classList.add("show");clearTimeout(savedT);savedT=setTimeout(()=>s.classList.remove("show"),3500)}
-function save(){tidy();const ok=lsSet(LS,E);const s=$(".pe-bar .saved");if(s){s.textContent=ok?"Saved":"Not saved: this device is full";s.classList.add("show");clearTimeout(savedT);savedT=setTimeout(()=>s.classList.remove("show"),1400)}}
+function save(keys){tidy();const ok=lsSet(LS,E);(keys||[pk]).forEach(k=>DIRTY.add(k));lsSet(LS+"-dirty",[...DIRTY]);
+ if(API){say("Saving...");clearTimeout(pushT);pushT=setTimeout(push,700)}else say(ok?"Saved":"Not saved: this device is full")}
+
+/* ---------- the Google Sheet ---------- */
+const DIRTY=new Set(lsGet(LS+"-dirty",[]));let PICQ=lsGet(LS+"-picq",[]);let pushT,pushing=false;
+let PIN=lsGet(LS+"-pin","");
+async function post(body,keep){const r=await fetch(API,{method:"POST",keepalive:!!keep,body:JSON.stringify(Object.assign({key:PIN},body))});return r.json()}
+async function push(keep){
+ if(!API||pushing||!PIN)return;pushing=true;let bad=false;
+ try{
+  for(const id of PICQ.slice()){const d=IMG[id];if(!d||!/^data:/.test(d)){PICQ=PICQ.filter(x=>x!==id);continue}const j=await post({action:"savePic",id,data:d});if(j&&j.ok){PICQ=PICQ.filter(x=>x!==id);REMOTE[id]=j.url}else{bad=j;break}}
+  lsSet(LS+"-picq",PICQ);
+  if(!bad)for(const k of [...DIRTY]){const pg=E.pages[k];const j=await post({action:"savePage",page:k,data:pg?JSON.stringify(pg):""},keep);if(j&&j.ok)DIRTY.delete(k);else{bad=j;break}}
+  lsSet(LS+"-dirty",[...DIRTY]);
+  if(bad&&bad.error==="PIN"){PIN="";lsSet(LS+"-pin","");say("Your PIN changed. Tap Edit page to type the new one.")}
+  else say(bad?"Saved on this device. The sheet said: "+(bad.error||"error"):"Saved to the sheet");
+ }catch(e){say("Saved on this device. Can't reach the sheet; will try again.");clearTimeout(pushT);pushT=setTimeout(push,15000)}
+ pushing=false;if(DIRTY.size&&!keepRetry){keepRetry=true;setTimeout(()=>{keepRetry=false;push()},4000)}
+}
+let keepRetry=false;
+const REMOTE={};
+async function pull(){
+ if(!API)return false;
+ try{const r=await fetch(API+(API.includes("?")?"&":"?")+"action=all&t="+Date.now());const j=await r.json();if(!j.ok)return false;
+  Object.assign(REMOTE,j.pics||{});for(const id in j.pics)if(!IMG[id]||!/^data:/.test(IMG[id]))IMG[id]=j.pics[id];
+  const before=JSON.stringify(E.pages);
+  const local=E.pages;E.pages=j.pages||{};
+  for(const k of DIRTY)if(local[k])E.pages[k]=local[k];else delete E.pages[k]; /* changes not sent yet win */
+  if(PIN&&!lsGet(LS+"-moved",0)){for(const k in local)if(!E.pages[k]){E.pages[k]=local[k];DIRTY.add(k)}for(const k in E.pages)for(const it of (E.pages[k].items||[]))if(it.img&&IMG[it.img]&&/^data:/.test(IMG[it.img])&&!REMOTE[it.img]&&!PICQ.includes(it.img))PICQ.push(it.img);lsSet(LS+"-moved",1);lsSet(LS+"-picq",PICQ);if(DIRTY.size||PICQ.length)push()}
+  lsSet(LS,E);return before!==JSON.stringify(E.pages);
+ }catch(e){return false}
+}
+window.addEventListener("pagehide",()=>{if(DIRTY.size)push(true)});
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden"){if(DIRTY.size)push(true)}else if(!typing&&!g){pull().then(ch=>{if(ch){deselect();rerender()}})}});
 
 /* pictures live in IndexedDB (they're too big for normal browser storage) */
 const IMG={};
 const dbp=new Promise(res=>{try{const r=indexedDB.open(DB,1);r.onupgradeneeded=()=>r.result.createObjectStore("img");r.onsuccess=()=>res(r.result);r.onerror=()=>res(null)}catch(e){res(null)}});
-async function putImg(id,data){IMG[id]=data;const db=await dbp;if(!db)return false;return new Promise(res=>{try{const t=db.transaction("img","readwrite");t.objectStore("img").put(data,id);t.oncomplete=()=>res(true);t.onerror=()=>res(false)}catch(e){res(false)}})}
+async function putImg(id,data,noSend){IMG[id]=data;if(API&&!noSend&&!PICQ.includes(id)){PICQ.push(id);lsSet(LS+"-picq",PICQ)}const db=await dbp;if(!db)return false;return new Promise(res=>{try{const t=db.transaction("img","readwrite");t.objectStore("img").put(data,id);t.oncomplete=()=>res(true);t.onerror=()=>res(false)}catch(e){res(false)}})}
 async function loadAllImg(){const db=await dbp;if(!db)return;await new Promise(res=>{try{const t=db.transaction("img","readonly"),s=t.objectStore("img"),r=s.openCursor();r.onsuccess=()=>{const c=r.result;if(c){IMG[c.key]=c.value;c.continue()}else res()};r.onerror=()=>res()}catch(e){res()}})}
 
 /* ---------- undo / redo (per page) ---------- */
@@ -551,7 +588,7 @@ bar.addEventListener("click",e=>{const b=e.target.closest("[data-b]");if(!b)retu
  else if(a==="frame")addItem({k:"pic",w:300,h:220,img:null,z:1,px:0,py:0,fit:"fill",sh:"round",bw:0,bc:"#13201f"});
  else if(a==="text")openMenu(b,mi("h",IC.text,"Heading")+mi("s",IC.text,"Subheading")+mi("p",IC.text,"A little text")+mi("w",IC.pencil,"Handwriting")+mi("n",IC.frame,"Sticky note"));
  else if(a==="shape")openMenu(b,`<div class="pe-shp">${Object.keys(SH).map(k=>`<button type="button" data-m="sh-${k}" title="${SHN[k]}" aria-label="${SHN[k]}">${shapeIcon(k)}</button>`).join("")}</div>`);
- else if(a==="more")openMenu(b,mi("save",IC.down,"Save a copy (to move edits to another device)")+mi("load",IC.up,"Load a copy")+mi("tip",IC.more,"Show the how-to tip")+mi("reset",IC.reset,"Reset this page"));
+ else if(a==="more")openMenu(b,mi("save",IC.down,"Save a copy (to move edits to another device)")+mi("load",IC.up,"Load a copy")+mi("tip",IC.more,"Show the how-to tip")+(API?mi("pin",IC.reset,"Type a different Editor PIN"):"")+mi("reset",IC.reset,"Reset this page"));
  else if(a==="undo")undo();else if(a==="redo")redo();else if(a==="done")setOn(false);
 });
 menu.addEventListener("click",e=>{const b=e.target.closest("[data-m]");if(!b)return;const m=b.dataset.m;closeMenus();
@@ -559,17 +596,30 @@ menu.addEventListener("click",e=>{const b=e.target.closest("[data-m]");if(!b)ret
  else if("hspwn".includes(m)&&m.length===1)addText(m);
  else if(m==="save")exportCopy();else if(m==="load")importIn.click();
  else if(m==="tip"){tip.classList.add("show")}
- else if(m==="reset"){snap();delete E.pages[pk];save();deselect();rerender();say("Page reset. Tap Undo to bring it back.")}
+ else if(m==="pin"){PIN="";lsSet(LS+"-pin","");setOn(false);setOn(true)}
+ else if(m==="reset"){snap();delete E.pages[pk];save([pk]);deselect();rerender();say("Page reset. Tap Undo to bring it back.")}
 });
 document.addEventListener("pointerdown",e=>{if(!menu.hidden&&!menu.contains(e.target)&&!e.target.closest(".pe-bar"))closeMenus()},true);
 /* save / load a copy (a file with every edited page and its pictures) */
 async function exportCopy(){const imgs={};for(const k in E.pages)for(const it of (E.pages[k].items||[]))if(it.img&&IMG[it.img])imgs[it.img]=IMG[it.img];
  const blob=new Blob([JSON.stringify({site:"staff-training",v:1,pages:E.pages,imgs})],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="Staff Training page edits.json";document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000)}
 const importIn=document.createElement("input");importIn.type="file";importIn.accept=".json,application/json";importIn.hidden=true;document.body.appendChild(importIn);
-importIn.addEventListener("change",async()=>{const f=importIn.files&&importIn.files[0];if(!f)return;try{const j=JSON.parse(await f.text());if(!j.pages)throw 0;for(const id in (j.imgs||{}))await putImg(id,j.imgs[id]);snap();Object.assign(E.pages,j.pages);save();deselect();rerender();say("Loaded your copy")}catch(e){say("That file isn't a Staff Training edits copy")}importIn.value=""});
+importIn.addEventListener("change",async()=>{const f=importIn.files&&importIn.files[0];if(!f)return;try{const j=JSON.parse(await f.text());if(!j.pages)throw 0;for(const id in (j.imgs||{}))await putImg(id,j.imgs[id]);snap();Object.assign(E.pages,j.pages);save(Object.keys(j.pages));deselect();rerender();say("Loaded your copy")}catch(e){say("That file isn't a Staff Training edits copy")}importIn.value=""});
+
+/* ---------- Editor PIN (once per device) ---------- */
+const pinBox=document.createElement("div");pinBox.className="pe-panel pe-pin";pinBox.hidden=true;pinBox.setAttribute("role","dialog");pinBox.setAttribute("aria-label","Editor PIN");
+pinBox.innerHTML=`<div class="pe-ph2"><span>Editor PIN</span><button type="button" data-pin="x" title="Close" aria-label="Close">${IC.x}</button></div><div class="pe-pb"><p class="pe-note" style="opacity:1">Type the Editor PIN from the Settings tab of your Staff Training Page Edits sheet. You only do this once on each phone or computer.</p><input type="text" inputmode="numeric" autocomplete="off" aria-label="Editor PIN" style="font:900 24px Nunito,system-ui,sans-serif;letter-spacing:.2em;padding:8px 10px;border:3px solid #13201f;border-radius:10px;width:100%"><p class="pe-note pe-pinmsg" style="min-height:1.2em"></p><div class="pe-row"><button type="button" class="pe-b" data-pin="go" style="background:#ffd60a;color:#13201f">${IC.check}Start editing</button></div></div>`;
+document.body.appendChild(pinBox);
+function askPin(){pinBox.hidden=false;pinBox.style.left=Math.max(8,(window.innerWidth-300)/2)+"px";pinBox.style.top="120px";const i=pinBox.querySelector("input");i.value="";pinBox.querySelector(".pe-pinmsg").textContent="";setTimeout(()=>i.focus(),30)}
+async function tryPin(){const i=pinBox.querySelector("input"),m=pinBox.querySelector(".pe-pinmsg"),v=i.value.trim();if(!v)return;m.textContent="Checking...";
+ try{const r=await fetch(API,{method:"POST",body:JSON.stringify({action:"check",key:v})});const j=await r.json();
+  if(j.ok){PIN=v;lsSet(LS+"-pin",v);pinBox.hidden=true;await pull();rerender();setOn(true);if(DIRTY.size||PICQ.length)push()}else m.textContent="That PIN doesn't match. Check the Settings tab of the sheet."}
+ catch(e){m.textContent="Can't reach the sheet right now. Check your internet and try again."}}
+pinBox.addEventListener("click",e=>{const b=e.target.closest("[data-pin]");if(!b)return;if(b.dataset.pin==="x")pinBox.hidden=true;else tryPin()});
+pinBox.querySelector("input").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();tryPin()}});
 
 /* ---------- on / off ---------- */
-function setOn(v){ON=!!v;lsSet(LS+"-on",ON);document.documentElement.classList.toggle("pe-on",ON);if(!ON){deselect();closeMenus();panel.hidden=true;tip.classList.remove("show")}else if(!lsGet(LS+"-tip",0))tip.classList.add("show");toggleBtn();drawSel();barState()}
+function setOn(v){if(v&&API&&!PIN){askPin();return}ON=!!v;lsSet(LS+"-on",ON);document.documentElement.classList.toggle("pe-on",ON);if(!ON){deselect();closeMenus();panel.hidden=true;tip.classList.remove("show")}else if(!lsGet(LS+"-tip",0))tip.classList.add("show");toggleBtn();drawSel();barState()}
 function toggleBtn(){const c=document.getElementById("crumbs");if(!c)return;let b=c.querySelector(".pe-toggle");if(!b){b=document.createElement("button");b.type="button";b.className="pe-toggle";c.appendChild(b)}b.setAttribute("aria-pressed",ON);b.innerHTML=IC.pencil+(ON?"Editing":"Edit page")}
 document.addEventListener("click",e=>{const b=e.target.closest(".pe-toggle");if(b){e.preventDefault();setOn(!ON)}});
 new MutationObserver(()=>{const c=document.getElementById("crumbs");if(c&&!c.querySelector(".pe-toggle"))toggleBtn()}).observe(document.getElementById("crumbs")||document.body,{childList:true});
@@ -577,6 +627,7 @@ window.addEventListener("hashchange",()=>{closeMenus()});
 
 document.documentElement.classList.toggle("pe-on",ON);
 toggleBtn();apply();barState();if(ON&&!lsGet(LS+"-tip",0))tip.classList.add("show");
-loadAllImg().then(()=>apply());
+loadAllImg().then(()=>apply()).then(()=>pull()).then(ch=>{if(ch)rerender();if(PIN&&(DIRTY.size||PICQ.length))push()});
+if(ON&&API&&!PIN){ON=false;document.documentElement.classList.remove("pe-on");toggleBtn()}
 window.PageEditor={apply,setOn,data:()=>E};
 })();
