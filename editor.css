@@ -153,3 +153,11 @@ html:not(.pe-on) .pe-hid{display:none!important}
 .pe-svc span{position:absolute;inset:0}
 .pe-svc input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;border:0;padding:0}
 .pe-on header.mast.pe-hov{outline:2px dashed #0d8f8a99;outline-offset:-4px}
+
+/* side bars on every side, like Page Board */
+.pe-h[data-h="n"],.pe-h[data-h="s"]{left:50%;width:28px;height:12px;border-radius:7px;margin:-6px 0 0 -14px;cursor:ns-resize}
+.pe-h[data-h="n"]{top:0}.pe-h[data-h="s"]{top:100%}
+.pe-h[data-h="e"],.pe-h[data-h="w"]{top:50%;width:12px;height:28px;border-radius:7px;margin:-14px 0 0 -6px;cursor:ew-resize}
+.pe-h[data-h="e"]{left:100%}.pe-h[data-h="w"]{left:0}
+.pe-sel.txt .pe-h[data-h="n"],.pe-sel.txt .pe-h[data-h="s"]{display:none!important}
+.pe-h[data-h="rot"]{top:calc(100% + 34px)}

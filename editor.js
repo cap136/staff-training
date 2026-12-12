@@ -219,6 +219,8 @@ function applyEl(n,d){
  n.style.color=d.c||"";
  if(d.f!=null)n.style.background=d.f==="none"?"transparent":d.f;else n.style.background="";
  if(d.fs)n.style.fontSize=d.fs+"px";else n.style.fontSize="";
+ if(d.w||d.hh){if(getComputedStyle(n).display==="inline")n.style.display="inline-block";n.style.boxSizing="border-box"}
+ n.style.width=d.w?d.w*pu+"px":"";n.style.maxWidth=d.w?"none":"";n.style.minHeight=d.hh?d.hh*pu+"px":"";
  n.classList.toggle("pe-hid",!!d.h);
  if(d.sv||n.dataset.peSv){const map=d.sv||{};svgParts(n).forEach(el=>{for(const a of ["fill","stroke"]){const o=normC(el.getAttribute(a));el.style[a]=o&&map[o]?map[o]:""}});if(d.sv)n.dataset.peSv="1";else delete n.dataset.peSv}
 }
@@ -233,7 +235,7 @@ function drawItems(){
  const p=P();layer.innerHTML="";
  (p?p.items:[]).forEach(it=>layer.appendChild(itemNode(it)));
  selBox=document.createElement("div");selBox.className="pe-sel";selBox.hidden=true;
- selBox.innerHTML=["nw","ne","sw","se"].map(h=>`<span class="pe-h" data-h="${h}"></span>`).join("")+`<span class="pe-h" data-h="rot" title="Turn">${IC.rot}</span>`;
+ selBox.innerHTML=["nw","ne","sw","se","n","e","s","w"].map(h=>`<span class="pe-h" data-h="${h}"></span>`).join("")+`<span class="pe-h" data-h="rot" title="Turn">${IC.rot}</span>`;
  guide=document.createElement("div");guide.className="pe-guide";
  tools=document.createElement("div");tools.className="pe-tools";tools.hidden=true;
  layer.append(selBox,guide,tools);
@@ -307,7 +309,7 @@ function drawSel(){
  Object.assign(selBox.style,{left:R.l+"px",top:R.t+"px",width:R.w+"px",height:R.h+"px",rotate:R.r?R.r+"deg":""});
  selBox.hidden=false;selBox.classList.toggle("adj",adjust);
  const lkd=sel.kind==="multi"||(sel.kind==="item"&&(itemOf(sel.id)||{}).lk);
- selBox.querySelectorAll(".pe-h").forEach(h=>h.style.display=typing||adjust||lkd?"none":"");selBox.classList.toggle("multi",sel.kind==="multi");
+ selBox.querySelectorAll(".pe-h").forEach(h=>h.style.display=typing||adjust||lkd?"none":"");selBox.classList.toggle("multi",sel.kind==="multi");selBox.classList.toggle("txt",sel.kind==="item"&&(itemOf(sel.id)||{}).k==="text");
  drawTools(R);
 }
 function tb(act,icon,label,pressed){return `<button type="button" data-t="${act}" title="${label}" aria-label="${label}"${pressed!=null?` aria-pressed="${pressed}"`:""}>${icon}</button>`}
@@ -447,7 +449,7 @@ function endPtr(e){
  if(G.d){const p=PX(true);cleanEl(p,sel.path)}
  save();drawSel();
 }
-function cleanEl(p,path){const d=p.el[path];if(!d)return;for(const k of ["x","y","r","z"])if(!d[k])delete d[k];if(d.s===1)delete d.s;if(!Object.keys(d).length)delete p.el[path]}
+function cleanEl(p,path){const d=p.el[path];if(!d)return;for(const k of ["x","y","r","z","w","hh"])if(!d[k])delete d[k];if(d.s===1)delete d.s;if(!Object.keys(d).length)delete p.el[path]}
 function secondTap(){
  if(sel.kind==="item"){const it=itemOf(sel.id);if(!it)return;if(it.k==="text")startTyping();else if(it.k==="pic"){if(!it.img)onClick(()=>choosePic(it));else{adjust=!adjust;drawSel();panelDraw()}}else panelOpen();return}
  if(isTexty(sel.node))startTyping();else panelOpen();
@@ -457,17 +459,27 @@ function startHandle(e,h){
  const R=selRect(),vr=view.getBoundingClientRect();const cx=vr.left+R.l+R.w/2,cy=vr.top+R.t+R.h/2;
  g={handle:h,x0:e.clientX,y0:e.clientY,cx,cy,pid:e.pointerId};
  if(sel.kind==="item"){const it=itemOf(sel.id);g.it=it;g.s0={x:it.x,y:it.y,w:it.w,h:it.h,r:it.r||0,fs:it.fs}}
- else{const p=PX(true),d=p.el[sel.path]=p.el[sel.path]||{};g.d=d;g.s0={s:d.s||1,r:d.r||0,dist:Math.hypot(e.clientX-cx,e.clientY-cy)||1}}
+ else{const p=PX(true),d=p.el[sel.path]=p.el[sel.path]||{};g.d=d;const n=sel.node;g.s0={s:d.s||1,r:d.r||0,dist:Math.hypot(e.clientX-cx,e.clientY-cy)||1,w0:n.offsetWidth,h0:n.offsetHeight,x:d.x||0,y:d.y||0}}
 }
+const HD={n:[0,-1],s:[0,1],e:[1,0],w:[-1,0],nw:[-1,-1],ne:[1,-1],sw:[-1,1],se:[1,1]};
 function moveHandle(e){
  e.preventDefault();
  if(g.handle==="rot"){let a=Math.atan2(e.clientY-g.cy,e.clientX-g.cx)*180/Math.PI-90;a=((a+540)%360)-180;for(const s of [-180,-90,0,90,180])if(Math.abs(a-s)<5)a=s;a=Math.round(a);if(a===-180)a=180;
   if(g.it){g.it.r=a;refreshItem(g.it)}else{g.d.r=a;applyEl(sel.node,g.d);drawSel()}return}
- if(g.d){const s=clamp(g.s0.s*Math.hypot(e.clientX-g.cx,e.clientY-g.cy)/g.s0.dist,.2,5);g.d.s=Math.round(s*100)/100;applyEl(sel.node,g.d);drawSel();return}
- const it=g.it,s0=g.s0,sx=g.handle[1]==="e"?1:-1,sy=g.handle[0]==="s"?1:-1;
+ const [sx,sy]=HD[g.handle]||[1,1];
+ if(g.d){const s0=g.s0,d=g.d;
+  if(sx&&sy){const s=clamp(s0.s*Math.hypot(e.clientX-g.cx,e.clientY-g.cy)/s0.dist,.2,5);d.s=Math.round(s*100)/100}
+  else{const ddx=(e.clientX-g.x0)/s0.s,ddy=(e.clientY-g.y0)/s0.s;
+   if(sx){const w=Math.max(24,s0.w0+sx*ddx);d.w=Math.round(w/pu*10)/10;if(sx<0)d.x=s0.x+(s0.w0-w)*s0.s/pu}
+   if(sy){const h=Math.max(12,s0.h0+sy*ddy);d.hh=Math.round(h/pu*10)/10;if(sy<0)d.y=s0.y+(s0.h0-h)*s0.s/pu}}
+  applyEl(sel.node,d);drawSel();return}
+ const it=g.it,s0=g.s0;
  const a=-(s0.r)*Math.PI/180,dx=(e.clientX-g.x0)/pu,dy=(e.clientY-g.y0)/pu,lx=dx*Math.cos(a)-dy*Math.sin(a),ly=dx*Math.sin(a)+dy*Math.cos(a);
- let w=Math.max(20,s0.w+sx*lx),h=Math.max(it.k==="text"?20:12,s0.h+sy*ly);
- if(e.shiftKey&&it.k!=="text"){const k=Math.max(w/s0.w,h/s0.h);w=s0.w*k;h=s0.h*k}
+ let w=s0.w,h=s0.h;
+ if(sx&&sy){ /* corners: grow evenly (Shift = stretch freely); words get bigger too */
+  if(e.shiftKey&&it.k!=="text"){w=Math.max(20,s0.w+sx*lx);h=Math.max(12,s0.h+sy*ly)}
+  else{let k=it.k==="text"?(s0.w+sx*lx)/s0.w:Math.max((s0.w+sx*lx)/s0.w,(s0.h+sy*ly)/s0.h);k=Math.max(k,24/Math.max(1,Math.min(s0.w,s0.h)),.05);w=s0.w*k;h=s0.h*k;if(it.k==="text"&&s0.fs)it.fs=clamp(Math.round(s0.fs*k*10)/10,6,300)}
+ }else{if(sx)w=Math.max(20,s0.w+sx*lx);if(sy)h=Math.max(it.k==="text"?20:8,s0.h+sy*ly)}
  const ra=(s0.r)*Math.PI/180,ddx=sx*(w-s0.w)/2,ddy=sy*(h-s0.h)/2;
  const ccx=s0.x+s0.w/2+ddx*Math.cos(ra)-ddy*Math.sin(ra),ccy=s0.y+s0.h/2+ddx*Math.sin(ra)+ddy*Math.cos(ra);
  it.w=w;it.h=h;it.x=ccx-w/2;it.y=ccy-h/2;
@@ -717,7 +729,7 @@ function panelDraw(){
  if(it&&it.k==="pic"){
   title.textContent="Picture frame";
   h+=`<div class="pe-row">${btn("photo",null,it.img?"Change picture":"Choose picture",IC.pic)}${it.img?btn("nopic",null,"Empty the frame",IC.frame):""}</div>`;
-  if(it.img){h+=`<h4>Inside the frame</h4><div class="pe-row">${btn("adjust",null,adjust?"Done adjusting":"Slide the picture",IC.adjust,adjust)}${btn("recenter",null,"Center it",IC.reset)}</div>`+sl("z","Zoom",it.fit==="whole"?0.3:1,8,0.01,it.z||1,"x")+`<div class="pe-row">${btn("fit","fill","Fill the frame",null,it.fit!=="whole")}${btn("fit","whole","Whole picture",null,it.fit==="whole")}</div><p class="pe-note">Tap the picture again (or Slide the picture) and drag to move it inside the frame. Pinch or scroll to zoom. Drag a corner dot to crop the frame.</p>`}
+  if(it.img){h+=`<h4>Inside the frame</h4><div class="pe-row">${btn("adjust",null,adjust?"Done adjusting":"Slide the picture",IC.adjust,adjust)}${btn("recenter",null,"Center it",IC.reset)}</div>`+sl("z","Zoom",it.fit==="whole"?0.3:1,8,0.01,it.z||1,"x")+`<div class="pe-row">${btn("fit","fill","Fill the frame",null,it.fit!=="whole")}${btn("fit","whole","Whole picture",null,it.fit==="whole")}</div><p class="pe-note">Tap the picture again (or Slide the picture) and drag to move it inside the frame. Pinch or scroll to zoom. Drag a side bar to crop the frame, or a corner to make it bigger or smaller.</p>`}
   h+=`<h4>Frame shape</h4><div class="pe-row">${Object.keys(FR).map(k=>btn("frame",k,FR[k][0],null,(it.sh||"rect")===k)).join("")}</div>`;
   h+=`<h4>Frame border</h4>`+sw("bc",it.bw?it.bc:"",true)+sl("bw","Thickness",0,24,1,it.bw||0);
   h+=sl("op","See-through",0.1,1,0.05,it.op!=null?it.op:1)+sl("r","Turn",-180,180,1,it.r||0,"°");
@@ -752,7 +764,7 @@ function panelDraw(){
   const svc=svgColors(sel.node);if(svc.length){h+=`<h4>Shape colors</h4><div class="pe-row">${svc.slice(0,14).map(c=>{const cur=(d.sv&&d.sv[c])||c;return `<label class="pe-svc" title="Change this color"><span style="background:${cur}"></span><input type="color" data-sv="${c}" value="${cur}" aria-label="Change color ${c}"></label>`}).join("")}</div><p class="pe-note">Tap a color to change it everywhere it's used in this drawing.</p>`+(d.sv?`<div class="pe-row">${btn("svreset",null,"Original shape colors",IC.reset)}</div>`:"")}
   h+=sl("s","Size",0.2,3,0.01,d.s||1,"x")+sl("r","Turn",-180,180,1,d.r||0,"°");
   h+=`<div class="pe-row">${btn("fwd",null,"Forward",IC.fwd)}${btn("back",null,"Back",IC.back)}${btn("hide",null,d.h?"Show it again":"Hide",d.h?IC.show:IC.hide)}${btn("putback",null,"Put back",IC.reset)}</div>`;
-  h+=`<p class="pe-note">Drag it to move it. Drop a card on another card to swap them. Hidden parts only show while you're editing.</p>`;
+  h+=`<p class="pe-note">Drag it to move it. Corners make it bigger or smaller; side bars make it wider, narrower, taller or shorter. Drop a card on another card to swap them. Hidden parts only show while you're editing.</p>`;
  }
  b.innerHTML=h;placePanel();
 }
