@@ -895,7 +895,7 @@ bar.addEventListener("click",e=>{const b=e.target.closest("[data-b]");if(!b)retu
  else if(a==="frame")addItem({k:"pic",w:300,h:220,img:null,z:1,px:0,py:0,fit:"fill",sh:"round",bw:0,bc:"#13201f"});
  else if(a==="text")openMenu(b,mi("h",IC.text,"Heading")+mi("s",IC.text,"Subheading")+mi("p",IC.text,"A little text")+mi("w",IC.pencil,"Handwriting")+mi("n",IC.frame,"Sticky note"));
  else if(a==="shape")openMenu(b,`<div class="pe-shp">${Object.keys(SH).map(k=>`<button type="button" data-m="sh-${k}" title="${SHN[k]}" aria-label="${SHN[k]}">${shapeIcon(k)}</button>`).join("")}</div>`);
- else if(a==="more")openMenu(b,mi("save",IC.down,"Save a backup copy")+mi("load",IC.up,"Load a backup copy")+mi("showdel",IC.show,SHOWDEL?"Hide deleted parts again":"Show deleted parts")+mi("tip",IC.more,"Show the how-to tip")+(API?mi("pin",IC.reset,"Type a different Editor PIN"):"")+mi("reset",IC.reset,"Reset this page"));
+ else if(a==="more")openMenu(b,mi("save",IC.down,"Save a backup copy")+mi("load",IC.up,"Load a backup copy")+(API?mi("points",IC.down,"Save points"):"")+mi("showdel",IC.show,SHOWDEL?"Hide deleted parts again":"Show deleted parts")+mi("tip",IC.more,"Show the how-to tip")+(API?mi("pin",IC.reset,"Type a different Editor PIN"):"")+mi("reset",IC.reset,"Reset this page"));
  else if(a==="undo")undo();else if(a==="redo")redo();else if(a==="done")setOn(false);
 });
 menu.addEventListener("click",e=>{const qa=e.target.closest("[data-qal]");if(qa){closeMenus();quickAlign(qa.dataset.qal);return}const b=e.target.closest("[data-m]");if(!b)return;const m=b.dataset.m;closeMenus();
@@ -904,10 +904,25 @@ menu.addEventListener("click",e=>{const qa=e.target.closest("[data-qal]");if(qa)
  else if(m==="save")exportCopy();else if(m==="load")importIn.click();
  else if(m==="tip"){tip.classList.add("show")}
  else if(m==="pin"){PIN="";lsSet(LS+"-pin","");setOn(false);setOn(true)}
+ else if(m==="points"){pointsMenu(b);return}
  else if(m==="showdel"){SHOWDEL=!SHOWDEL;document.documentElement.classList.toggle("pe-showdel",SHOWDEL);if(SHOWDEL)say("Deleted parts show in red. Tap one, then Bring it back.");drawSel()}
  else if(m==="reset"){snap();delete E.pages[pk];save([pk]);deselect();rerender();say("Page reset. Tap Undo to bring it back.")}
 });
 document.addEventListener("pointerdown",e=>{if(!menu.hidden&&!menu.contains(e.target)&&!e.target.closest(".pe-bar"))closeMenus()},true);
+menu.addEventListener("keydown",e=>{if(e.target.classList.contains("pe-ptname")&&e.key==="Enter"){e.preventDefault();const b=menu.querySelector('[data-pt="make"]');if(b)b.click()}});
+/* save points: frozen copies of every page's edits, kept in the sheet */
+async function pointsMenu(){
+ const moreB=bar.querySelector('[data-b="more"]');
+ openMenu(moreB,`<div class="pe-pts"><h4>Save points</h4><p class="pe-note">A save point freezes how every page looks right now. Changes after it are listed in the Change Log tab of your sheet.</p><div class="pe-row"><input type="text" class="pe-ptname" placeholder="Name it (optional)" aria-label="Save point name"><button type="button" class="pe-b" data-pt="make">${IC.down}Make a save point</button></div><div class="pe-ptlist"><p class="pe-note">Loading…</p></div></div>`);
+ try{const j=await post({action:"points"});const L=menu.querySelector(".pe-ptlist");if(!L)return;
+  L.innerHTML=j.points&&j.points.length?j.points.map(x=>`<div class="pe-pt"><span><b>${esc(x.name)}</b><br><small>${x.pages} page${x.pages===1?"":"s"} with edits</small></span><button type="button" class="pe-b" data-pt="back" data-tab="${esc(x.tab)}">Go back to this</button></div>`).join(""):`<p class="pe-note">No save points yet.</p>`;
+ }catch(e){const L=menu.querySelector(".pe-ptlist");if(L)L.innerHTML=`<p class="pe-note">Can't reach the sheet right now.</p>`}
+}
+menu.addEventListener("click",async e=>{const b=e.target.closest("[data-pt]");if(!b)return;e.stopPropagation();
+ if(b.dataset.pt==="make"){b.disabled=true;say("Making a save point...");if(DIRTY.size)await push();try{const j=await post({action:"makePoint",name:(menu.querySelector(".pe-ptname")||{}).value||""});say(j.ok?"Save point made":"Couldn't make it: "+(j.error||""));pointsMenu()}catch(x){say("Can't reach the sheet right now")}return}
+ if(b.dataset.pt==="back"){if(!b.dataset.sure){b.dataset.sure="1";b.textContent="Tap again to go back";b.classList.add("warn");return}
+  b.disabled=true;say("Going back...");if(DIRTY.size)await push();try{const j=await post({action:"restorePoint",tab:b.dataset.tab});if(!j.ok){say(j.error||"Couldn't go back");return}closeMenus();await pull();deselect();rerender();say("Back to that save point. Your edits from before were saved as a save point too.")}catch(x){say("Can't reach the sheet right now")}}
+});
 /* save / load a copy (a file with every edited page and its pictures) */
 async function exportCopy(){const imgs={};for(const k in E.pages)for(const it of (E.pages[k].items||[]))if(it.img&&IMG[it.img])imgs[it.img]=IMG[it.img];
  const blob=new Blob([JSON.stringify({site:"staff-training",v:1,pages:E.pages,imgs})],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="Staff Training page edits.json";document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000)}

@@ -1,4 +1,4 @@
-/* Staff Training – Page Edits  (Code.gs v2, Dec 2026)
+/* Staff Training – Page Edits  (Code.gs v3, Dec 2026)
    The Staff Training site (cap136.github.io/staff-training) loads its page edits from this sheet
    and saves them here, so your phone and computer match.
    Tabs (made automatically the first time):
@@ -7,7 +7,9 @@
      Settings – Editor PIN (needed to save from the site; anyone can view the site)
      Board Data – Page Board boards and pages (private: reading needs the PIN too)
      Board Files – PDFs and pictures added in Page Board, kept private in the Drive folder
-                   "Staff Training – Board Files" 
+                   "Staff Training – Board Files"
+     Change Log – one line in plain words every time a page edit saves (newest at the top)
+     Save point – … – frozen copies of the Pages tab (make or go back to them from the site: More > Save points) 
    Deploy: Deploy > New deployment > Web app, Execute as: Me, Who has access: Anyone. */
 
 const PIC_FOLDER = 'Staff Training – Page Pictures';
@@ -31,6 +33,9 @@ function doPost(e) {
     if (b.action === 'docSet') return out_(docSet_(String(b.path || ''), String(b.data || '')));
     if (b.action === 'fileSave') return out_(fileSave_(String(b.data || ''), String(b.name || ''), String(b.type || '')));
     if (b.action === 'fileGet') return out_(fileGet_(String(b.id || '')));
+    if (b.action === 'points') return out_(points_());
+    if (b.action === 'makePoint') return out_(makePoint_(String(b.name || '')));
+    if (b.action === 'restorePoint') return out_(restorePoint_(String(b.tab || '')));
     return out_({ ok: false, error: 'Unknown action' });
   } finally { lock.releaseLock(); }
 }
@@ -74,10 +79,80 @@ function savePage_(page, data) {
   const sh = pages_(), v = sh.getDataRange().getValues();
   let row = 0;
   for (let i = 1; i < v.length; i++) if (String(v[i][0]) === page) { row = i + 1; break; }
-  if (!data) { if (row) sh.deleteRow(row); return { ok: true }; }
+  const old = row ? String(sh.getRange(row, 2).getValue()) : '';
+  if (!data) { if (row) sh.deleteRow(row); logChange_(page, old ? 'Reset this page (all edits removed)' : ''); return { ok: true }; }
   if (data.length > 49000) return { ok: false, error: 'This page has too many edits to fit in one cell.' };
   const vals = [[page, data, new Date()]];
   if (row) sh.getRange(row, 1, 1, 3).setValues(vals); else sh.appendRow(vals[0]);
+  logChange_(page, diff_(old, data));
+  return { ok: true };
+}
+
+/* ---------- Change Log + save points ---------- */
+const clog_ = () => tab_('Change Log', ['When', 'Page', 'What changed'], [160, 170, 620]);
+function pageName_(k) {
+  if (k === '_site') return 'Top header / grid (every page)';
+  if (k === 'home') return 'Home';
+  let m = /^u(\d+)(-(.+))?$/.exec(k); if (m) return 'Unit ' + m[1] + (m[3] ? ' (' + m[3] + ')' : '');
+  m = /^l(\d+)(-(.+))?$/.exec(k); if (m) return 'Lesson ' + m[1] + (m[3] ? ' (' + m[3] + ')' : '');
+  return k;
+}
+function logChange_(page, what) {
+  if (!what) return;
+  const sh = clog_(); sh.insertRowAfter(1); sh.getRange(2, 1, 1, 3).setValues([[new Date(), pageName_(page), what]]);
+}
+const KIND_ = { pic: 'picture', text: 'text', shape: 'shape', ink: 'drawing' };
+function diff_(oldS, newS) {
+  let o, n; try { o = oldS ? JSON.parse(oldS) : {}; n = newS ? JSON.parse(newS) : {}; } catch (x) { return 'Edited'; }
+  const oe = o.el || {}, ne = n.el || {}, out = [];
+  let words = 0, del = 0, back = 0, hid = 0, look = 0, putback = 0;
+  Object.keys(ne).forEach(k => { const a = oe[k] || {}, b = ne[k]; if (JSON.stringify(a) === JSON.stringify(b)) return;
+    if (b.t !== a.t) words++; else if (b.del && !a.del) del++; else if (!b.del && a.del) back++; else if (b.h && !a.h) hid++; else look++; });
+  Object.keys(oe).forEach(k => { if (!ne[k]) putback++; });
+  const oi = {}; (o.items || []).forEach(i => oi[i.id] = i); const ni = {}; (n.items || []).forEach(i => ni[i.id] = i);
+  const added = Object.keys(ni).filter(id => !oi[id]).map(id => KIND_[ni[id].k] || ni[id].k);
+  const removed = Object.keys(oi).filter(id => !ni[id]).length;
+  const changed = Object.keys(ni).filter(id => oi[id] && JSON.stringify(oi[id]) !== JSON.stringify(ni[id])).length;
+  if (words) out.push('typed new words (' + words + ')');
+  if (del) out.push('deleted ' + del + ' part' + (del > 1 ? 's' : ''));
+  if (back) out.push('brought back ' + back + ' deleted part' + (back > 1 ? 's' : ''));
+  if (hid) out.push('hid ' + hid + ' part' + (hid > 1 ? 's' : ''));
+  if (look) out.push('moved, resized or restyled ' + look + ' part' + (look > 1 ? 's' : ''));
+  if (putback) out.push('put back ' + putback + ' part' + (putback > 1 ? 's' : '') + ' how it was');
+  if (added.length) out.push('added ' + added.length + ' thing' + (added.length > 1 ? 's' : '') + ' (' + added.join(', ') + ')');
+  if (removed) out.push('removed ' + removed + ' added thing' + (removed > 1 ? 's' : ''));
+  if (changed) out.push('moved or changed ' + changed + ' added thing' + (changed > 1 ? 's' : ''));
+  if (JSON.stringify(o.ord || {}) !== JSON.stringify(n.ord || {})) out.push('changed the order of cards');
+  if (JSON.stringify(o.grid || {}) !== JSON.stringify(n.grid || {})) out.push('changed the layout grid / snapping');
+  return out.length ? out.join('; ') : '';
+}
+const PT_ = 'Save point – ';
+function points_() {
+  const list = SpreadsheetApp.getActive().getSheets().filter(sh => sh.getName().indexOf(PT_) === 0)
+    .map(sh => ({ tab: sh.getName(), name: sh.getName().slice(PT_.length), pages: Math.max(0, sh.getLastRow() - 1) }));
+  return { ok: true, points: list.reverse() };
+}
+function makePoint_(name) {
+  const ss = SpreadsheetApp.getActive();
+  const when = Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'MMM d, yyyy h.mm a');
+  let tab = (PT_ + (name ? name.replace(/[\[\]\*\/\\?:]/g, ' ').slice(0, 60) + ' (' + when + ')' : when)).slice(0, 99);
+  while (ss.getSheetByName(tab)) tab += ' ';
+  const copy = pages_().copyTo(ss).setName(tab);
+  ss.setActiveSheet(copy); ss.moveActiveSheet(ss.getSheets().length);
+  copy.setTabColor('#9b6bff');
+  logChange_('_site', 'SAVE POINT made: ' + tab.slice(PT_.length));
+  return { ok: true, tab: tab };
+}
+function restorePoint_(tab) {
+  const ss = SpreadsheetApp.getActive(), src = ss.getSheetByName(tab);
+  if (!src || tab.indexOf(PT_) !== 0) return { ok: false, error: 'That save point was not found.' };
+  makePoint_('Before going back');
+  const sh = pages_(), last = sh.getLastRow();
+  if (last > 1) sh.getRange(2, 1, last - 1, 3).clearContent();
+  const n = src.getLastRow() - 1;
+  if (n > 0) sh.getRange(2, 1, n, 3).setValues(src.getRange(2, 1, n, 3).getValues());
+  if (last > 1 + n) sh.deleteRows(2 + n, last - 1 - n);
+  logChange_('_site', 'WENT BACK to save point: ' + tab.slice(PT_.length));
   return { ok: true };
 }
 
@@ -151,4 +226,4 @@ function fileGet_(id) {
 }
 
 /* Run once from the editor (Run > setup) to make the tabs and the PIN. */
-function setup() { pages_(); pics_(); settings_(); folder_(); bdata_(); bfiles_(); bfolder_(); }
+function setup() { pages_(); pics_(); settings_(); folder_(); bdata_(); bfiles_(); bfolder_(); clog_(); }
