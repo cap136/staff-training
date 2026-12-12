@@ -159,7 +159,6 @@ html:not(.pe-on) .pe-hid{display:none!important}
 .pe-h[data-h="n"]{top:0}.pe-h[data-h="s"]{top:100%}
 .pe-h[data-h="e"],.pe-h[data-h="w"]{top:50%;width:12px;height:28px;border-radius:7px;margin:-14px 0 0 -6px;cursor:ew-resize}
 .pe-h[data-h="e"]{left:100%}.pe-h[data-h="w"]{left:0}
-.pe-sel.txt .pe-h[data-h="n"],.pe-sel.txt .pe-h[data-h="s"]{display:none!important}
 .pe-h[data-h="rot"]{top:calc(100% + 34px)}
 
 /* snapping guides + layout grid */
@@ -174,3 +173,5 @@ html:not(.pe-on) .pe-gridov{display:none}
 /* deleted page parts: gone, even while editing, unless "Show deleted parts" is on */
 html:not(.pe-showdel) .pe-del{display:none!important}
 .pe-showdel .pe-del{opacity:.35;outline:2px dashed #d93a2b;outline-offset:2px}
+.pe-pb .pe-b svg{width:16px;height:16px}
+.pe-menu .pe-note{font-size:12px;opacity:.7}

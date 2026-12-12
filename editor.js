@@ -226,6 +226,8 @@ function applyEl(n,d){
  if(d.f!=null)n.style.background=d.f==="none"?"transparent":d.f;else n.style.background="";
  if(d.fs)n.style.fontSize=d.fs+"px";else n.style.fontSize="";
  if(d.w||d.hh){if(getComputedStyle(n).display==="inline")n.style.display="inline-block";n.style.boxSizing="border-box"}
+ n.style.textAlign=d.ta||"";n.style.padding=d.pad!=null?d.pad*pu+"px":"";n.style.lineHeight=d.lh||"";n.style.letterSpacing=d.ls?d.ls*pu+"px":"";
+ if(d.va){Object.assign(n.style,{display:"flex",flexDirection:"column",justifyContent:{top:"flex-start",middle:"center",bottom:"flex-end"}[d.va],alignItems:{left:"flex-start",center:"center",right:"flex-end",justify:"stretch"}[d.ta||"left"]||"flex-start"});if(!d.hh&&!n.style.minHeight)n.style.minHeight=n.offsetHeight+"px"}else if(n.style.flexDirection==="column"){n.style.display="";n.style.flexDirection="";n.style.justifyContent="";n.style.alignItems=""}
  n.style.width=d.w?d.w*pu+"px":"";n.style.maxWidth=d.w?"none":"";n.style.minHeight=d.hh?d.hh*pu+"px":"";
  n.classList.toggle("pe-hid",!!d.h);n.classList.toggle("pe-del",!!d.del);
  if(d.sv||n.dataset.peSv){const map=d.sv||{};svgParts(n).forEach(el=>{for(const a of ["fill","stroke"]){const o=normC(el.getAttribute(a));el.style[a]=o&&map[o]?map[o]:""}});if(d.sv)n.dataset.peSv="1";else delete n.dataset.peSv}
@@ -266,7 +268,10 @@ function layoutItem(d,it){
   d.style.height="";d.style.minHeight="1em";
   const f=FONTS.find(x=>x[0]===it.font)||FONTS[0];
   Object.assign(d.style,{fontFamily:f[1],fontSize:(it.fs||28)*pu+"px",color:it.c||"#13201f",fontWeight:it.b?"900":"400",fontStyle:it.it?"italic":"",textAlign:it.al||"left",background:it.bg&&it.bg!=="none"?it.bg:"",borderRadius:it.bg&&it.bg!=="none"?8*pu+"px":""});
-  d.style.padding=it.note?.45*(it.fs||28)*pu+"px":"";d.style.boxShadow=it.note?"0 3px 8px #0003":"";if(it.note)d.style.minHeight=it.h*pu+"px";
+  d.style.padding=it.pad!=null?it.pad*pu+"px":it.note?.45*(it.fs||28)*pu+"px":"";d.style.boxShadow=it.note?"0 3px 8px #0003":"";d.style.minHeight=(it.note||it.va||it.hset)?it.h*pu+"px":"1em";
+  d.style.lineHeight=it.lh||"";d.style.letterSpacing=it.ls?it.ls*pu+"px":"";
+  if(it.al==="justify")d.style.textAlign="justify";
+  if(it.va){Object.assign(d.style,{display:"flex",flexDirection:"column",justifyContent:{top:"flex-start",middle:"center",bottom:"flex-end"}[it.va],alignItems:{left:"flex-start",center:"center",right:"flex-end"}[it.al||"left"]||"stretch"})}else{d.style.display="";d.style.flexDirection="";d.style.justifyContent="";d.style.alignItems=""}
   if(!d.isContentEditable)d.textContent=it.t||"";
  }else if(it.k==="shape"){
   d.style.height=it.h*pu+"px";
@@ -329,7 +334,7 @@ function drawTools(R){
    +(its.length>2?tb("dist",IC.distH,"Space evenly across").replace('data-t="dist"','data-t="dist" data-v="h"')+tb("dist",IC.distV,"Space evenly up and down").replace('data-t="dist"','data-t="dist" data-v="v"'):"")
    +tb("clip",IC.paste,"Copy to paste on another page")+tb("copy",IC.copy,"Duplicate")+tb("fwd",IC.fwd,"Bring forward")+tb("back",IC.back,"Send back")+tb("del",IC.trash,"Delete");
  }else if(it){
-  h+=tb("panel",IC.sliders,"Edit box");
+  h+=tb("panel",IC.sliders,"Edit box")+tb("almenu",IC.alC,"Line up");
   if(it.k==="pic"){h+=tb("photo",IC.pic,it.img?"Change picture":"Choose picture");if(it.img)h+=tb("adjust",IC.adjust,adjust?"Done adjusting":"Slide and zoom inside the frame",adjust)}
   if(it.k==="text")h+=tb("type",IC.type,"Type");
   h+=tb("lock",it.lk?IC.unlock:IC.lock,it.lk?"Unlock":"Lock in place")+tb("clip",IC.paste,"Copy to paste on another page")+tb("copy",IC.copy,"Duplicate")+tb("fwd",IC.fwd,"Bring forward")+tb("back",IC.back,"Send back")+tb("del",IC.trash,"Delete");
@@ -343,6 +348,7 @@ function drawTools(R){
   h+=d.h?tb("hide",IC.show,"Show it again"):tb("hide",IC.hide,"Hide");
   h+=tb("delel",IC.trash,"Delete");
   if(clickableOf(sel.node))h=tb("open",IC.openI,"Open it (go there)")+h;
+  h=h.replace(tb("panel",IC.sliders,"Edit box"),tb("panel",IC.sliders,"Edit box")+tb("almenu",IC.alC,"Line up"));
   h+=tb("putback",IC.reset,"Put back how it was");
  }
  tools.innerHTML=h;tools.hidden=false;
@@ -480,7 +486,7 @@ function endPtr(e){
  if(G.d){const p=PX(true);cleanEl(p,sel.path)}
  save();drawSel();
 }
-function cleanEl(p,path){const d=p.el[path];if(!d)return;for(const k of ["x","y","r","z","w","hh"])if(!d[k])delete d[k];if(d.s===1)delete d.s;if(!Object.keys(d).length)delete p.el[path]}
+function cleanEl(p,path){const d=p.el[path];if(!d)return;for(const k of ["x","y","r","z","w","hh","ta","va","lh","ls"])if(!d[k])delete d[k];if(d.s===1)delete d.s;if(!Object.keys(d).length)delete p.el[path]}
 function secondTap(){
  if(sel.kind==="item"){const it=itemOf(sel.id);if(!it)return;if(it.k==="text")startTyping();else if(it.k==="pic"){if(!it.img)onClick(()=>choosePic(it));else{adjust=!adjust;drawSel();panelDraw()}}else panelOpen();return}
  if(isTexty(sel.node))startTyping();else panelOpen();
@@ -510,7 +516,7 @@ function moveHandle(e){
  if(sx&&sy){ /* corners: grow evenly (Shift = stretch freely); words get bigger too */
   if(e.shiftKey&&it.k!=="text"){w=Math.max(20,s0.w+sx*lx);h=Math.max(12,s0.h+sy*ly)}
   else{let k=it.k==="text"?(s0.w+sx*lx)/s0.w:Math.max((s0.w+sx*lx)/s0.w,(s0.h+sy*ly)/s0.h);k=Math.max(k,24/Math.max(1,Math.min(s0.w,s0.h)),.05);w=s0.w*k;h=s0.h*k;if(it.k==="text"&&s0.fs)it.fs=clamp(Math.round(s0.fs*k*10)/10,6,300)}
- }else{if(sx)w=Math.max(20,s0.w+sx*lx);if(sy)h=Math.max(it.k==="text"?20:8,s0.h+sy*ly)}
+ }else{if(sx)w=Math.max(20,s0.w+sx*lx);if(sy){h=Math.max(it.k==="text"?20:8,s0.h+sy*ly);if(it.k==="text")it.hset=1}}
  const ra=(s0.r)*Math.PI/180,ddx=sx*(w-s0.w)/2,ddy=sy*(h-s0.h)/2;
  const ccx=s0.x+s0.w/2+ddx*Math.cos(ra)-ddy*Math.sin(ra),ccy=s0.y+s0.h/2+ddx*Math.sin(ra)+ddy*Math.cos(ra);
  it.w=w;it.h=h;it.x=ccx-w/2;it.y=ccy-h/2;
@@ -522,6 +528,17 @@ function moveHandle(e){
 }
 view.addEventListener("wheel",e=>{if(!ON||!sel||sel.kind!=="item")return;const it=itemOf(sel.id);if(!it||it.k!=="pic"||!it.img)return;const n=nodeOfItem(it.id);if(!n||!n.contains(e.target))return;e.preventDefault();snapOnce();it.z=clamp((it.z||1)*Math.exp(-e.deltaY*.0015),it.fit==="whole"?0.3:1,8);refreshItem(it);panelSync();clearTimeout(wheelT);wheelT=setTimeout(save,300)},{passive:false});
 let wheelT;
+/* quick line up for one picked thing */
+function quickAlign(v){if(!sel)return;snap();
+ if(sel.kind==="item"){const it=itemOf(sel.id);if(!it||it.lk)return;const gr=GR(),m=gr.on?gr.m:20;
+  if(v==="l")it.x=m;if(v==="c")it.x=500-it.w/2;if(v==="r")it.x=1000-m-it.w;
+  if(v==="m"){const vr=view.getBoundingClientRect(),n=nodeOfItem(it.id),h=it.k==="text"&&n?n.offsetHeight/pu:it.h;it.y=((window.innerHeight/2)-vr.top)/pu-h/2}
+  refreshItem(it);save();return}
+ if(sel.kind!=="el")return;const n=sel.node,par=(n.parentElement&&n.parentElement!==document.body)?n.parentElement:view;const R=n.getBoundingClientRect(),Q=par.getBoundingClientRect();
+ const cs=getComputedStyle(par),pl=parseFloat(cs.paddingLeft)||0,pr=parseFloat(cs.paddingRight)||0,pt=parseFloat(cs.paddingTop)||0,pb=parseFloat(cs.paddingBottom)||0;
+ let dx=0,dy=0;if(v==="l")dx=Q.left+pl-R.left;if(v==="r")dx=Q.right-pr-R.right;if(v==="c")dx=(Q.left+pl+Q.right-pr)/2-(R.left+R.right)/2;
+ if(v==="t")dy=Q.top+pt-R.top;if(v==="b")dy=Q.bottom-pb-R.bottom;if(v==="m")dy=(Q.top+pt+Q.bottom-pb)/2-(R.top+R.bottom)/2;
+ const pe=PX(true),d=pe.el[sel.path]=pe.el[sel.path]||{};d.x=(d.x||0)+dx/pu;d.y=(d.y||0)+dy/pu;applyEl(n,d);cleanEl(pe,sel.path);save();drawSel()}
 /* opening buttons while editing: the click goes through, editing stays on */
 let passClick=false;
 function openIt(n){const c=clickableOf(n);if(!c)return;if(typing)endTyping();deselect();passClick=true;try{c.click()}finally{passClick=false}setTimeout(()=>{apply();window.scrollTo({top:0})},30)}
@@ -571,6 +588,9 @@ function act(a,v){
   case "fwd":case "back":{snap();const up=a==="fwd";if(it){const i=p.items.indexOf(it);p.items.splice(i,1);if(up)p.items.push(it);else p.items.unshift(it);save();drawItems();select({kind:"item",id:it.id})}else{d.z=(d.z||0)+(up?1:-1);if(!d.z)delete d.z;applyEl(sel.node,d);cleanEl(p,sel.path);save();drawSel()}return}
   case "del":{snap();p.items=p.items.filter(x=>x!==it);save();drawItems();deselect();return}
   case "open":{openIt(sel.node);return}
+  case "almenu":{const b=tools.querySelector('[data-t="almenu"]');const isEl=sel.kind==="el";const q=(v,ic,l)=>`<button type="button" data-qal="${v}">${ic}${l}</button>`;
+   openMenu(b,(isEl?`<p class="pe-note" style="margin:2px 6px">Inside the section it sits in</p>`:`<p class="pe-note" style="margin:2px 6px">On the page</p>`)+q("l",IC.alL,"Left")+q("c",IC.alC,"Center")+q("r",IC.alR,"Right")+(isEl?q("t",IC.alT,"Top")+q("m",IC.alM,"Middle")+q("b",IC.alB,"Bottom"):q("m",IC.alM,"Middle of the screen")));
+   const r=b.getBoundingClientRect();menu.style.top=Math.min(window.innerHeight-menu.offsetHeight-6,r.bottom+8)+"px";return}
   case "delel":{snap();d.del=true;applyEl(sel.node,d);save();deselect();say("Deleted. Undo, or More > Show deleted parts, brings it back.");return}
   case "restore":{snap();delete d.del;applyEl(sel.node,d);cleanEl(p,sel.path);save();drawSel();panelDraw();say("Brought back");return}
   case "hide":{snap();d.h=!d.h;if(!d.h)delete d.h;applyEl(sel.node,d);cleanEl(p,sel.path);save();drawSel();panelDraw();return}
@@ -585,6 +605,9 @@ function act(a,v){
   case "bold":{snap();it.b=!it.b;save();refreshItem(it);panelDraw();return}
   case "ital":{snap();it.it=!it.it;save();refreshItem(it);panelDraw();return}
   case "align":{snap();it.al=v;save();refreshItem(it);panelDraw();return}
+  case "ta":{snap();if(it){it.al=v;refreshItem(it)}else{const pe=PX(true),dd=pe.el[sel.path]=pe.el[sel.path]||{};if(v==="left")delete dd.ta;else dd.ta=v;applyEl(sel.node,dd);cleanEl(pe,sel.path)}save();drawSel();panelDraw();return}
+  case "va":{snap();if(it){if(v){it.va=v;if(it.h*pu<(nodeOfItem(it.id)||{}).offsetHeight)it.h=(nodeOfItem(it.id).offsetHeight/pu)+40}else delete it.va;refreshItem(it)}else{const pe=PX(true),dd=pe.el[sel.path]=pe.el[sel.path]||{};if(v){dd.va=v;if(!dd.hh)dd.hh=Math.round(sel.node.offsetHeight/pu+40)}else{delete dd.va}applyEl(sel.node,dd);cleanEl(pe,sel.path)}save();drawSel();panelDraw();return}
+  case "qal":{quickAlign(v);return}
   case "hol":{snap();it.hol=!it.hol;if(it.hol&&!it.sw)it.sw=4;save();refreshItem(it);panelDraw();return}
   case "svreset":{if(sel.kind!=="el")return;snap();const p2=PX(true),d2=p2.el[sel.path];if(d2){delete d2.sv;applyEl(sel.node,d2);cleanEl(p2,sel.path)}save();panelDraw();return}
   case "nopic":{snap();it.img=null;save();refreshItem(it);panelDraw();return}
@@ -768,6 +791,13 @@ document.body.appendChild(panel);
 let PP=lsGet(LS+"-panel",{x:null,y:null,small:false,open:false});
 function placePanel(){const w=panel.offsetWidth||300,h=panel.offsetHeight||300;let x=PP.x,y=PP.y;if(x==null){x=window.innerWidth-w-14;y=window.innerWidth<480?window.innerHeight-h-64:90}x=clamp(x,4,Math.max(4,window.innerWidth-w-4));y=clamp(y,4,Math.max(4,window.innerHeight-60));panel.style.left=x+"px";panel.style.top=y+"px";panel.classList.toggle("small",!!PP.small)}
 function panelOpen(){PP.open=true;lsSet(LS+"-panel",PP);panelDraw()}
+function boxSection(cur){const ab=(t,v,l,on)=>`<button type="button" class="pe-b" data-t="${t}" data-v="${v}" aria-pressed="${!!on}">${l}</button>`;
+ return `<h4>Text in its box</h4><div class="pe-row">${ab("ta","left",IC.alL+"Left",(cur.ta||"left")==="left")}${ab("ta","center",IC.alC+"Center",cur.ta==="center")}${ab("ta","right",IC.alR+"Right",cur.ta==="right")}${ab("ta","justify","Even edges",cur.ta==="justify")}</div>
+ <div class="pe-row">${ab("va","top",IC.alT+"Top",cur.va==="top")}${ab("va","middle",IC.alM+"Middle",cur.va==="middle")}${ab("va","bottom",IC.alB+"Bottom",cur.va==="bottom")}${cur.va?ab("va","","Off",false):""}</div>`
+ +`<label class="pe-sl">Space inside<input type="range" data-s="pad" min="0" max="80" step="1" value="${cur.pad||0}"><output>${cur.pad||0}</output></label>`
+ +`<label class="pe-sl">Line spacing<input type="range" data-s="lh" min="0.8" max="2.6" step="0.05" value="${cur.lh||1.25}"><output>${cur.lh||1.25}</output></label>`
+ +`<label class="pe-sl">Letter spacing<input type="range" data-s="ls" min="-2" max="12" step="0.5" value="${cur.ls||0}"><output>${cur.ls||0}</output></label>`
+ +`<p class="pe-note">Top, Middle and Bottom work when the box is taller than the words. Drag the bottom bar to make it taller.</p>`}
 function panelDraw(){
  if(!ON||!sel||!PP.open||sel.kind==="multi"){panel.hidden=true;return}
  panel.hidden=false;const b=panel.querySelector(".pe-pb");const it=sel.kind==="item"?itemOf(sel.id):null;
@@ -788,7 +818,7 @@ function panelDraw(){
   title.textContent="Text";
   h+=`<div class="pe-row">${btn("type",null,"Type",IC.type)}${btn("bold",null,"Bold",null,it.b)}${btn("ital",null,"Italic",null,it.it)}</div>`;
   h+=`<h4>Font</h4><div class="pe-row">${FONTS.map(f=>`<button type="button" class="pe-b" data-t="font" data-v="${f[0]}" aria-pressed="${(it.font||"Nunito")===f[0]}" style="font-family:${f[1].replace(/"/g,"'")}">${f[0]}</button>`).join("")}</div>`;
-  h+=sl("fs","Size",10,140,1,it.fs||28)+`<div class="pe-row">${["left","center","right"].map(a=>btn("align",a,a[0].toUpperCase()+a.slice(1),null,(it.al||"left")===a)).join("")}</div>`;
+  h+=sl("fs","Size",10,140,1,it.fs||28)+boxSection({ta:it.al,va:it.va,pad:it.pad,lh:it.lh,ls:it.ls});
   h+=`<h4>Text color</h4>`+sw("c",it.c)+`<h4>Background</h4>`+sw("bg",it.bg,true);
   h+=sl("op","See-through",0.1,1,0.05,it.op!=null?it.op:1)+sl("r","Turn",-180,180,1,it.r||0,"°");
   h+=`<div class="pe-row">${btn("copy",null,"Copy",IC.copy)}${btn("fwd",null,"Forward",IC.fwd)}${btn("back",null,"Back",IC.back)}${btn("del",null,"Delete",IC.trash,null,"warn")}</div>`;
@@ -811,6 +841,7 @@ function panelDraw(){
   if(!drawingOnly)h+=`<h4>${tx?"Text color":"Text color inside"}</h4>`+sw("c",d.c,true);
   h+=`<h4>Fill</h4>`+sw("f",d.f,true);
   if(tx)h+=sl("fs","Text size",8,120,1,d.fs||parseFloat(getComputedStyle(sel.node).fontSize)||17,"px");
+  if(!drawingOnly)h+=boxSection(d);
   const svc=svgColors(sel.node);if(svc.length){h+=`<h4>Shape colors</h4><div class="pe-row">${svc.slice(0,14).map(c=>{const cur=(d.sv&&d.sv[c])||c;return `<label class="pe-svc" title="Change this color"><span style="background:${cur}"></span><input type="color" data-sv="${c}" value="${cur}" aria-label="Change color ${c}"></label>`}).join("")}</div><p class="pe-note">Tap a color to change it everywhere it's used in this drawing.</p>`+(d.sv?`<div class="pe-row">${btn("svreset",null,"Original shape colors",IC.reset)}</div>`:"")}
   h+=sl("s","Size",0.2,3,0.01,d.s||1,"x")+sl("r","Turn",-180,180,1,d.r||0,"°");
   h+=`<div class="pe-row">${btn("fwd",null,"Forward",IC.fwd)}${btn("back",null,"Back",IC.back)}${d.del?btn("restore",null,"Bring it back",IC.reset):btn("delel",null,"Delete",IC.trash,null,"warn")}${btn("hide",null,d.h?"Show it again":"Hide",d.h?IC.show:IC.hide)}${btn("putback",null,"Put back",IC.reset)}</div>`;
@@ -867,7 +898,7 @@ bar.addEventListener("click",e=>{const b=e.target.closest("[data-b]");if(!b)retu
  else if(a==="more")openMenu(b,mi("save",IC.down,"Save a backup copy")+mi("load",IC.up,"Load a backup copy")+mi("showdel",IC.show,SHOWDEL?"Hide deleted parts again":"Show deleted parts")+mi("tip",IC.more,"Show the how-to tip")+(API?mi("pin",IC.reset,"Type a different Editor PIN"):"")+mi("reset",IC.reset,"Reset this page"));
  else if(a==="undo")undo();else if(a==="redo")redo();else if(a==="done")setOn(false);
 });
-menu.addEventListener("click",e=>{const b=e.target.closest("[data-m]");if(!b)return;const m=b.dataset.m;closeMenus();
+menu.addEventListener("click",e=>{const qa=e.target.closest("[data-qal]");if(qa){closeMenus();quickAlign(qa.dataset.qal);return}const b=e.target.closest("[data-m]");if(!b)return;const m=b.dataset.m;closeMenus();
  if(m.startsWith("sh-"))addShape(m.slice(3));
  else if("hspwn".includes(m)&&m.length===1)addText(m);
  else if(m==="save")exportCopy();else if(m==="load")importIn.click();
