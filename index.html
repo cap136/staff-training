@@ -41,6 +41,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--teal);outline-o
 </header>
 
 <style>
+.xtra-h{margin:18px 0 0;font-size:22px}
 .crumbs{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:16px 0 6px;font-weight:900}
 .crumbs button{border:2px solid var(--line);background:var(--card);border-radius:10px;padding:6px 12px;min-height:44px;font-weight:900}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px;margin:12px 0 24px}
@@ -401,6 +402,8 @@ function crumbs(l,g){
 function home(){
  crumbs();
  V().innerHTML=`<div class="grid">${PE.map(u=>{const n=u.lessons.reduce((a,l)=>a+l.g.length+2,0);const T=UT[u.n]||UT[1];return `<button data-go="u${u.n}" class="tile utile" style="background:${T.bg};color:#13201f;padding-right:96px"><span aria-hidden="true" style="position:absolute;right:10px;top:12px;width:76px">${T.art}</span><span class="num" style="background:${UC(u)}">${u.n}</span><h3>${esc(u.t)}</h3><p>${esc(u.d)}</p><span class="stars"><span class="chip">Lessons ${u.lessons[0].n} to ${u.lessons[u.lessons.length-1].n}</span></span></button>`}).join("")}</div>`;
+ /* staff surveys and quizzes (their own pages: getknow/ and quiz/) */
+ V().insertAdjacentHTML("beforeend",`<h2 class="xtra-h">Get to know your team</h2><div class="grid xtra"><a href="getknow/" class="tile" style="background:#e6f1fb;color:#13201f;text-decoration:none"><h3>Get to Know Me</h3><p>This-or-that surveys that branch into follow-ups: interests, art, links and more.</p><span class="stars"><span class="chip">Surveys</span></span></a><a href="quiz/" class="tile" style="background:#fbeaf0;color:#13201f;text-decoration:none"><h3>Training Quizzes</h3><p>Fun personality-style quizzes, like "Which sitcom character are you during a behavior crisis?"</p><span class="stars"><span class="chip">Quizzes</span></span></a></div>`);
 }
 /* ---------- unit opening pages ----------
    Each unit has its own look (UT) and a menu: Lessons, Slides, Games, Print,
