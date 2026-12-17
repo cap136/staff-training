@@ -125,7 +125,9 @@ function draw(){const f={banks:pBanks,bank:pBank,deck:pDeck,slide:pSlide,item:pI
 function refresh(){const y=window.scrollY;draw();window.scrollTo(0,y)}
 const bankTile=b=>{const n=all(b.id,ON()).length;return `<button data-go="bank-${esc(b.id)}" class="tile bk-tile" style="background:${esc(b.c||"#eef")};color:#13201f"><h3>${esc(b.t)}</h3><p>${esc(b.d)}</p><span class="stars"><span class="chip">${n}</span></span></button>`};
 const topicTile=()=>`<button data-go="topics" class="tile bk-tile" style="background:#fff;color:#13201f"><h3>Topics</h3><p>Pick a topic and see everything that goes with it.</p><span class="stars"><span class="chip">${topics().length}</span></span></button>`;
-const buildBtn=(to,txt)=>`<a class="bk-btn yel eo" href="#build${to?"-"+esc(to):""}">${IC.copy}${txt||"Create a training from your slides"}</a>`;
+/* shows on devices where the Editor PIN was typed, even with editing off; visitors never see it */
+const mine=()=>{try{return !!JSON.parse(localStorage.getItem("stt-pe-pin")||'""')}catch(e){return false}};
+const buildBtn=(to,txt)=>mine()?`<button type="button" class="bk-btn yel" data-bk="build">${IC.copy}${txt||"Create a training from your slides"}</button>`:"";
 function home(v){v.insertAdjacentHTML("beforeend",`<h2 class="xtra-h">Banks</h2><div class="bk bk-acts">${buildBtn()}<button type="button" class="bk-btn eo" data-bk="newbank">${IC.plus}New bank</button></div><div class="grid bk-tiles">${shownBanks().map(bankTile).join("")}${topicTile()}</div>`)}
 function unit(u,v){v.insertAdjacentHTML("beforeend",`<div class="bk">${connHTML("u:"+u.n,"Goes with this training")}</div>`);watch(v)}
 function pBanks(){crumbs([]);V().innerHTML=`<h2 class="xtra-h">Banks</h2><div class="bk"><div class="bk-rows">${shownBanks().map(b=>`<div class="bk-row" data-id="${esc(b.id)}"><button type="button" class="bk-h eo" aria-label="Drag to move">${IC.grip}</button><i style="background:${esc(b.c)}"></i><div>${ed("bt",b.id,b.t,"Name it","h3")}${ed("bd",b.id,b.d,"What goes in here?","p")}</div><a class="bk-btn" href="#bank-${esc(b.id)}">Open (${all(b.id,ON()).length})</a>${SEED.banks.some(s=>s[0]===b.id)?"":`<button type="button" class="bk-x eo" data-bk="delbank" data-id="${esc(b.id)}" aria-label="Remove this bank">${IC.x}</button>`}</div>`).join("")}</div><button type="button" class="bk-btn eo" data-bk="newbank">${IC.plus}New bank</button></div>`}
@@ -146,7 +148,7 @@ function pBuild(){const to=CUR.id,T=to&&get("d:"+to);crumbs([["bank-decks",bankO
  V().innerHTML=`<div class="bk bk-build"><div class="bk-head"><h2>${T?`Add slides to ${esc(T.t)}`:"Create a training"}</h2></div>${ON()?`
  ${T?"":`<div class="bk-bar"><input type="text" class="bk-q bk-name" aria-label="Name your new training" placeholder="Name your new training" value="${esc(BLD.name)}"></div>`}<div class="bk-tray"><div class="bk-bar"><b class="bk-n"></b><button type="button" class="bk-btn" data-bk="bnone">Clear</button><button type="button" class="btn" data-bk="bmake">${T?"Add these slides":"Create training"}</button></div><div class="bk-strip"></div></div>
  <h3>1. Choose trainings</h3><div class="bk-bar"><input type="search" class="bk-q" data-bq="q" placeholder="Find a training" aria-label="Find a training" value="${esc(BLD.q)}"></div><div class="bk-decks"></div>
- <h3>2. Tap the slides you want</h3><div class="bk-bar bk-sbar"><input type="search" class="bk-q" data-bq="sq" placeholder="Find a slide in the trainings you chose" aria-label="Find a slide" value="${esc(BLD.sq)}"></div><div class="bk-from"></div>`:'<p class="bk-note">Tap Edit page at the top to create a training.</p>'}</div>`;
+ <h3>2. Tap the slides you want</h3><div class="bk-bar bk-sbar"><input type="search" class="bk-q" data-bq="sq" placeholder="Find a slide in the trainings you chose" aria-label="Find a slide" value="${esc(BLD.sq)}"></div><div class="bk-from"></div>`:(mine()?`<button type="button" class="btn" data-bk="build">Start</button>`:'<p class="bk-note">Only the site owner can create trainings.</p>')}</div>`;
  if(ON()){buildDecks();buildSlides();tray()}}
 function buildDecks(){const q=BLD.q.toLowerCase();$(".bk-decks").innerHTML=all("decks",true).filter(d=>d.id.slice(2)!==CUR.id&&(!q||(d.t+" "+d.tags.map(topicName).join(" ")).toLowerCase().includes(q))).map(d=>{const k=d.id.slice(2);return `<label><input type="checkbox" data-bdeck="${esc(k)}"${BLD.decks.includes(k)?" checked":""}><span>${esc(d.t)}<small>${slideIds(k).length} slides</small></span></label>`}).join("")||'<p class="bk-note">No training matches.</p>'}
 function buildGroup(k){const d=get("d:"+k),S=slidesOf(k).filter(s=>match(s,{q:BLD.sq,tags:[],deck:""}));if(BLD.sq&&!S.length)return "";
@@ -247,6 +249,7 @@ document.addEventListener("click",async e=>{
  if(a==="go"){if(b.dataset.to)location.hash=`s-${CUR.id}-${b.dataset.to}`;return}
  if(a==="more"){FIL[CUR.id].n+=60;bankList();return}
  if(a==="filter"){const F=FIL[CUR.id];tagPop(b,"Show these topics",()=>F.tags,x=>{F.tags=F.tags.includes(x)?F.tags.filter(y=>y!==x):F.tags.concat(x);$("span",b).textContent=F.tags.length?F.tags.map(topicName).join(", "):"Any topic";bankList()});return}
+ if(a==="build"){if(!ON())ED().setOn(true);location.hash="build";return}
  if(!ON())return;finishTyping();
  if(a==="tags"){tagPop(b,"Topics",()=>get(id).tags,x=>{const T=get(id).tags;set(id,{tags:T.includes(x)?T.filter(y=>y!==x):T.concat(x)},"Topics changed.");under()},true);return}
  if(a==="conn"){connPop(b,id);return}
