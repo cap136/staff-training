@@ -75,6 +75,14 @@ table.g td textarea,table.g td input{margin:0;min-height:38px}
 .per{border:2px solid #13201f;border-radius:14px;padding:12px;margin-top:12px}
 .earn{font-weight:900;padding:4px 12px;border-radius:999px;display:inline-block}
 .earn.y{background:#d4f5c6;color:#13201f}.earn.n{background:#ffd9d4;color:#13201f}
+.pcs{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.pcs.tk{grid-template-columns:repeat(3,1fr)}
+.pc{border:2px dashed #13201f;border-radius:12px;padding:10px;min-height:150px;background:#fff;color:#13201f}
+.pcg{display:grid;grid-template-columns:repeat(10,1fr);gap:3px;margin:6px 0}.pcg svg{width:100%;height:auto}
+.ln{border-bottom:1px solid #999;min-height:24px;margin-top:6px}
+.cb{display:grid;grid-template-columns:repeat(10,1fr);gap:4px}.cb button{border:2px solid #13201f;border-radius:8px;padding:6px 0;font-weight:900;background:var(--card);cursor:pointer}.cb button.on{background:var(--yel);color:#13201f}
+.ccc td{height:40px}.ccc .fold{width:30px;border-left:2px dashed #999;border-right:2px dashed #999;font-size:11px;color:#999}
+.ptc{border:6px solid;border-radius:14px;padding:12px;background:#fff;color:#13201f}
+@media print{.card:has(>.sheet)>*:not(.sheet){display:none!important}.card:has(>.sheet){border:0}}  /* print just the cards or worksheet */
 .credit{font-size:13px;color:var(--mute);margin-top:18px}
 @media print{.top,.tabs,.noprint,.pe-bar,.pe-fab{display:none!important}body{background:#fff;color:#000;font-size:12px}.wrap{max-width:none;padding:0}.card{box-shadow:none;border:1px solid #999;break-inside:avoid}
  textarea,input[type=text],input[type=date],input[type=number],select{border:0;border-bottom:1px solid #999;border-radius:0;padding:2px 0;resize:none}.op{border:1px solid #bbb;padding:2px 6px}}
@@ -83,7 +91,7 @@ table.g td textarea,table.g td input{margin:0;min-height:38px}
 <body>
 <header class="top">
  <a class="brand" href="./">Behavior and Classroom Forms</a>
- <div class="r"><a class="btn ghost sm" href="../cps/">CPS forms</a><a class="btn ghost sm" href="../#u5">FBA training</a><a class="btn ghost sm" href="../#u6">CHAMPS training</a><a class="btn ghost sm" href="../">Staff Training</a></div>
+ <div class="r"><a class="btn ghost sm" href="../cps/">CPS forms</a><a class="btn ghost sm" href="../#u5">FBA training</a><a class="btn ghost sm" href="../#u6">CHAMPS training</a><a class="btn ghost sm" href="../#u7">Tough Kid training</a><a class="btn ghost sm" href="../">Staff Training</a></div>
 </header>
 <nav class="tabs noprint" id="tabs"></nav>
 <main id="app" class="wrap"></main>
@@ -171,6 +179,27 @@ champs:{t:"CHAMPS Expectations",full:"CHAMPS Expectations for One Activity",who:
  A("m","Movement: can students get out of their seats? For what? Do they need permission?"),
  A("p","Participation: what does working on it look and sound like? What does not working look like?"),
  A("s","Success: how will you teach, post and give feedback on these expectations?")]},
+probe:{t:"Compliance Probe",full:"Compliance Probe (10-second wait)",who:"Student",parts:[T("teacher","Adult giving the requests"),H("","Give a request once, in a calm voice. Don't repeat it, add a deal, or react. Wait the full 10 seconds, then mark whether the student started."),{t:"probe"}]},
+abc:{t:"ABC Assessment",full:"ABC Functional Behavior Assessment",who:"Student",parts:[T("grade","Grade"),T("school","School"),T("by","Completed by (and role)"),T("interviewee","Person interviewed (if any) and role"),
+ A("beh","Describe the problem behavior"),H("Antecedents","What happens right before?"),T("when","When does it happen (times)?"),T("where","Where does it happen?"),T("who","Who is there?"),
+ {k:"trig",l:"What usually sets it off?",t:"checks",o:["A request or direction","A hard or long task","A correction","A transition","Unstructured time","Being ignored or left alone","A peer","Something taken away or denied","Other"]},
+ H("Consequences","What happens right after?"),{k:"gain",l:"The student gets",t:"checks",o:["Adult attention","Peer attention","A preferred activity or item","Sensory input","Control over others or the situation","Other"]},{k:"avoid",l:"The student avoids",t:"checks",o:["A task or activity","An adult","A peer","A setting","Sensory input","Other"]},
+ A("hyp_text","Best guess at the function"),A("next","Next steps")]},
+rules:{t:"Classroom Rules",full:"Classroom Rules",who:"Class",parts:[T("teacher","Teacher"),TB("list","My rules",["Rule (what to do)"],5),{k:"good",l:"Check each one",t:"checks",o:["Few (about 3 to 5)","Stated positively","Describe behavior you can see","Simple words or pictures for the age","Posted where everyone can see","Taught and practiced","Followed by praise when kept","Followed by a planned consequence when broken","Include a compliance rule (do what adults ask)"]}]},
+contract:{t:"Behavior Contract",full:"Behavior Contract",who:"Student",parts:[T("teacher","Teacher"),TB("goals","What I agree to do",["Behavior","When","How well"],3),T("from","Contract starts","date"),T("to","Contract ends","date"),
+ A("earn","If I meet my goal, I will earn"),T("giver","Given by"),A("bonus","Bonus (for going above the goal)"),A("penalty","If I don't meet my goal"),TB("sign","Signatures",["Name","Role","Date"],3)]},
+selfmon:{t:"Self-Monitoring",full:"Weekly Self-Monitoring",who:"Student",parts:[T("week","Week of"),{t:"selfmon"}]},
+social:{t:"Social Skills Lesson",full:"Social Skills Lesson Plan",who:"Student",parts:[T("teacher","Teacher"),A("review","1. Review practice from last time"),T("skill","2. Skill"),A("def","Definition (have the student say it back)"),TB("steps","3. Steps of the skill",["Step"],5),
+ A("model","4. Model it (show a right way and a wrong way)"),A("role","5. Role-play it (student practices, you give feedback)"),A("where","6. Where and when to use it"),A("hw","7. Practice to do before next time"),A("reinf","8. How it will be noticed and rewarded")]},
+stimuli:{t:"Classroom Setup",full:"Classroom Setup Check",who:"For student",parts:[T("teacher","Teacher"),T("grade","Grade"),{k:"type",l:"Class type",t:"radio",o:["General education","Special education"]},T("size","Class size"),T("adults","Other adults in the room"),
+ H("Room"),A("desks","How are desks arranged? Where does the student sit?"),A("tdesk","Where is the teacher's desk? Can the teacher see every student?"),A("quiet","Quiet or break spaces, study carrels, places to move"),A("posted","What's posted: rules, schedule, expectations, visuals"),
+ H("Routines"),A("sched","Daily schedule and how changes are shared"),A("trans","Transitions and how they're taught"),A("help","How students get help"),
+ H("Feedback"),A("praise","How and how often students get positive feedback"),A("correct","How corrections are given"),A("rewards","Classwide rewards or systems"),A("notes","What might be adding to this student's difficulty?")]},
+punch:{t:"Punch Cards",full:"Punch Cards (print)",who:"Student",parts:[T("skill","Behavior or skill"),T("count","How many punches (10 to 30)","num"),T("reward","Full card earns"),{k:"look",l:"Card look",t:"radio",o:["Stars","Circles","Hearts"]},{t:"punch"}]},
+tootle:{t:"Tootling Cards",full:"Tootling Cards (print)",who:"Class",parts:[H("","Tootling is the opposite of tattling: students write down a kind or helpful thing a classmate did. Print a page and keep them handy."),T("title","Card title"),{t:"tootle"}]},
+club:{t:"100 Club",full:"100 Club Board and Tickets",who:"Class",parts:[H("","Give a ticket when you catch a student following the rules. Draw tickets and mark that number on the board. Decide ahead what happens when a row, column or the whole board fills."),T("prize","Prize for a full row or column"),{t:"club"}]},
+ccc:{t:"Cover, Copy, Compare",full:"Cover, Copy, Compare Worksheet",who:"Student",parts:[{k:"kind",l:"Item type",t:"radio",o:["Math facts","Sight words","Spelling words","Other"]},A("items","Items, one per line (up to 20)"),{t:"ccc"},TB("mastered","Mastered items",["Item","Date mastered"],10)]},
+pointcard:{t:"Point Card",full:"Daily Point Card and Home Note",who:"Student",parts:[{k:"level",l:"Level color",t:"radio",o:["Red","Yellow","Blue","Green","Purple"]},T("goal1","Goal 1"),T("goal2","Goal 2"),T("periods","Number of periods or blocks","num"),T("codes","Missed-point codes (for example OS = out of seat)"),{t:"pointcard"}]},
 summary:{t:"FBA Summary",full:"Functional Behavioral Assessment Summary Report",pdf:"fba-summary-report-model.pdf",who:"Student",parts:[
  T("age","Age"),T("interviewer","Interviewer"),T("resp","Respondents (and roles)"),
  H("I. Describe the behaviors of concern"),TB("beh","",["Behavior","Topography","Frequency","Duration","Magnitude"],4),A("seq","Do the behaviors happen together in a predictable sequence, or on their own?"),
@@ -187,8 +216,8 @@ frust:{t:"Frustration Patterns",full:"Frustration Pattern Finder",pdf:"frustrati
  {k:"ppl",l:"Other people: who is there?",t:"checks",o:["Parent","Grandparent(s)","Sibling(s)","Other kid(s)","Other caregiver(s)","Pet(s)","Other"]},
  A("react","How do other people's reactions affect the behavior?"),
  {k:"oth",l:"Other factors that may add to the frustration",t:"checks",o:["Academic struggles","Trouble sleeping","Family changes","Sick relative","Caregiver's stress levels","TV very loud or always on","Other"]},A("notes","Notes")]}};
-const ORDER=["facts","fast","summary","fbaptr","obs","mswor","frust","plan","cheat","checkout","cmp","champs"];
-const CREDIT={facts:"Functional Behavior Interview (Teacher), FACTS format.",fast:"FAST © 2005 The Florida Center on Self-Injury (Iwata and DeLeon). Scores show the likely source of reinforcement to check with observation.",obs:"Behavior Observation Form © 2020 Ginger Rhode and William R. Jenson, ancorapublishing.com.",summary:"Adapted from O'Neill, Horner, Albin, Sprague, Storey and Newton (1997), Functional Assessment and Program Development for Problem Behavior.",frust:"Frustration Pattern Finder © 2019 Understood for All, Inc.",mswor:"Multiple Stimulus Without Replacement preference assessment.",cmp:"Item headings follow the CHAMPS approach (Randy Sprick, Ancora Publishing). The original forms are in your private Drive.",champs:"CHAMPS: Conversation, Help, Activity, Movement, Participation, Success (Randy Sprick, Ancora Publishing)."};
+const ORDER=["facts","fast","summary","fbaptr","obs","mswor","frust","plan","cheat","checkout","cmp","champs","probe","abc","rules","contract","selfmon","social","stimuli","punch","tootle","club","ccc","pointcard"];
+const CREDIT={facts:"Functional Behavior Interview (Teacher), FACTS format.",fast:"FAST © 2005 The Florida Center on Self-Injury (Iwata and DeLeon). Scores show the likely source of reinforcement to check with observation.",obs:"Behavior Observation Form © 2020 Ginger Rhode and William R. Jenson, ancorapublishing.com.",summary:"Adapted from O'Neill, Horner, Albin, Sprague, Storey and Newton (1997), Functional Assessment and Program Development for Problem Behavior.",frust:"Frustration Pattern Finder © 2019 Understood for All, Inc.",mswor:"Multiple Stimulus Without Replacement preference assessment.",probe:"Based on the compliance probe idea in The Tough Kid Book (Rhode and Jenson). The original forms are in your private Drive.",tootle:"Tootling and the 100 Club come from The Tough Kid Book (Rhode and Jenson). Card designs here are our own.",club:"From The Tough Kid Book (Rhode and Jenson). Board and tickets here are our own design.",pointcard:"Level systems and home notes from The Tough Kid Book (Rhode and Jenson). This card is our own design; the originals are in your private Drive.",cmp:"Item headings follow the CHAMPS approach (Randy Sprick, Ancora Publishing). The original forms are in your private Drive.",champs:"CHAMPS: Conversation, Help, Activity, Movement, Participation, Success (Randy Sprick, Ancora Publishing)."};
 
 /* ---------- saving: this device only ---------- */
 const KEY="stt-fba-forms";let ALL={};try{ALL=JSON.parse(localStorage.getItem(KEY)||"{}")||{}}catch(e){ALL={}}
@@ -222,7 +251,7 @@ function part(p,d){
   return `<label class="op${on?" on":""}"><input type="${p.t==="checks"?"checkbox":"radio"}" name="${p.k}" data-k="${k}" value="${esc(o)}"${on?" checked":""}><span>${esc(o)}</span></label>`}).join("")}</div>${p.o.includes("Other")?`<input type="text" data-k="${p.k}-other" value="${v(d,p.k+"-other")}" placeholder="Other" style="max-width:420px">`:""}</div>`;
  case "rank":return `<div class="opts">${p.o.map((o,i)=>`<label class="op${d[p.k+"-"+i]?" on":""}"><input type="number" min="1" max="${p.o.length}" data-k="${p.k}-${i}" value="${v(d,p.k+"-"+i)}" aria-label="Rank for ${esc(o)}"><span>${esc(o)}</span></label>`).join("")}</div>${p.o.includes("Other")?`<input type="text" data-k="${p.k}-other" value="${v(d,p.k+"-other")}" placeholder="Describe other" style="max-width:420px">`:""}`;
  case "table":return table(p,d);
- case "hyp":return hyp(d);case "fast":return fast(d);case "obs":return obs(d);case "mswor":return mswor(d);case "checkout":return checkout(d)}return ""}
+ case "probe":return probe(d);case "selfmon":return selfmon(d);case "punch":return punch(d);case "tootle":return tootle(d);case "club":return club(d);case "ccc":return ccc(d);case "pointcard":return pointcard(d);case "hyp":return hyp(d);case "fast":return fast(d);case "obs":return obs(d);case "mswor":return mswor(d);case "checkout":return checkout(d)}return ""}
 function yn(k,d,o){return `<div class="yn" role="radiogroup">${o.map(x=>`<label><input type="radio" name="${k}" data-k="${k}" value="${x}"${d[k]===x?" checked":""}>${x}</label>`).join("")}</div>`}
 const PRESET={likely:["Most likely","Least likely"],strat:["When to implement","Steps involved"],assess:["ASUP or ALSUP","VB-MAPP Barriers","Open-ended functional assessment interview","Preference assessment","FAST","FBA","Other"]};
 function table(p,d){const pre=PRESET[p.k],n=pre&&p.r===0?pre.length:Math.max(p.r,d["n-"+p.k]||0);let r="";
@@ -291,13 +320,36 @@ function earnCheck(d){if(!d.qs)return;const np=Math.max(1,d["n-per"]||1);let won
   const e=document.querySelector(`[data-earn="${p}"]`);if(e){e.className="earn"+(all&&d["ref"+p]?ok?" y":" n":"");e.textContent=all&&d["ref"+p]?(ok?"Earned":"Not earned this time"):""}if(all&&d["ref"+p]){done++;if(ok)won++}}
  const t=document.getElementById("earned");if(t)t.textContent=`${won} of ${done}`}
 
+
+/* ---------- Tough Kid tools (Dec 17 2026), written in our own words ---------- */
+const PROBE=["Please sit down.","Please line up at the door.","Please put your materials away.","Please bring your paper to me.","Please use a quiet voice.","Please look at me.","Please come here.","Please start your work.","Please hand me the pencil.","Please push in your chair."];
+function probe(d){if(!d.reqs)d.reqs=PROBE.slice();return `<div>${d.reqs.map((r,i)=>`<div class="q"><span><input type="text" data-req="${i}" value="${esc(r)}"></span>${yn("pr"+i,d,["Yes","No"])}</div>`).join("")}</div><button class="btn sm noprint" data-addreq="1">Add a request</button><p class="hyp" id="probescore"></p>`}
+function probeScore(d){const a=(d.reqs||[]).map((_,i)=>d["pr"+i]).filter(Boolean),y=a.filter(x=>x==="Yes").length,el=document.getElementById("probescore");if(el)el.textContent=a.length?`Started within 10 seconds: ${y} of ${a.length} (${Math.round(y/a.length*100)}%).`:"Mark each request to see the percentage."}
+const DAYS=["Mon","Tue","Wed","Thu","Fri"];
+function selfmon(d){const n=Math.max(3,d["n-sm"]||3);let r="";for(let i=0;i<n;i++)r+=`<tr><td><textarea data-k="smb${i}" rows="1">${v(d,"smb"+i)}</textarea></td>${DAYS.map((x,j)=>`<td>${sel2(`sm${i}-${j}s`,d)}${sel2(`sm${i}-${j}t`,d)}</td>`).join("")}</tr>`;
+ return `<p class="sm muted">For each behavior and day, the student marks how they did, then the teacher marks whether they agree. Points: student met it and teacher agrees = 2. Student says no and teacher agrees = 1. Teacher doesn't agree = 0.</p><div style="overflow-x:auto"><table class="g"><thead><tr><th>Behavior</th>${DAYS.map(x=>`<th>${x}<div class="sm">Student / Teacher</div></th>`).join("")}</tr></thead><tbody>${r}</tbody></table></div><button class="btn sm noprint" data-row="sm" data-n="${n}">Add a behavior</button><p class="hyp" id="smscore"></p>`}
+function sel2(k,d){return `<select data-k="${k}" aria-label="${k.endsWith("s")?"Student":"Teacher"}" style="width:auto;display:inline-block;margin:1px"><option value=""></option>${["Met","Not met"].map(o=>`<option${d[k]===o?" selected":""}>${o}</option>`).join("")}</select>`}
+function smScore(d){const n=Math.max(3,d["n-sm"]||3);let p=0,m=0;for(let i=0;i<n;i++)for(let j=0;j<5;j++){const a=d[`sm${i}-${j}s`],b=d[`sm${i}-${j}t`];if(a&&b){m+=2;p+=a===b?(a==="Met"?2:1):0}}const el=document.getElementById("smscore");if(el)el.textContent=m?`Points this week: ${p} of ${m}`:""}
+const SH={Stars:'<path d="M12 2l3 7h7l-5.5 4.5 2 7.5-6.5-4.5L5.5 21l2-7.5L2 9h7z"/>',Circles:'<circle cx="12" cy="12" r="9"/>',Hearts:'<path d="M12 21C5 15 2 12 2 8a5 5 0 0 1 10-2 5 5 0 0 1 10 2c0 4-3 7-10 13z"/>'};
+function punch(d){const n=Math.min(30,Math.max(5,+d.count||10)),sh=SH[d.look]||SH.Stars,card=`<div class="pc"><b>${esc(d.name||"Name")}</b><div class="sm">${esc(d.skill||"Behavior or skill")}</div><div class="pcg">${Array.from({length:n},()=>`<svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="#13201f" stroke-width="1.6">${sh}</g></svg>`).join("")}</div><div class="sm">Full card: ${esc(d.reward||"")}</div></div>`;
+ return `<h2 style="margin-top:14px">Preview (prints 6 to a page)</h2><div class="sheet pcs">${card.repeat(6)}</div>`}
+function tootle(d){const c=`<div class="pc"><b>${esc(d.title||"Tootle!")}</b><div class="ln">To:</div><div class="ln">I noticed you:</div><div class="ln"></div><div class="ln">From:</div><div class="ln">Date:</div></div>`;return `<h2 style="margin-top:14px">Preview (prints 6 to a page)</h2><div class="sheet pcs">${c.repeat(6)}</div>`}
+function club(d){return `<p class="sm muted">Tap a number to mark it drawn.</p><div class="cb">${Array.from({length:100},(_,i)=>`<button class="${d["c"+(i+1)]?"on":""}" data-club="${i+1}">${i+1}</button>`).join("")}</div><p class="hyp" id="clubscore"></p>
+ <h2 style="margin-top:14px">Tickets (prints 12 to a page)</h2><div class="sheet pcs tk">${`<div class="pc"><b>100 Club Ticket</b><div class="ln">Name:</div><div class="ln">Caught:</div><div class="ln">Date:</div></div>`.repeat(12)}</div>`}
+function clubScore(d){const on=i=>!!d["c"+i];let rows=0,cols=0;for(let r=0;r<10;r++)if([...Array(10)].every((_,c)=>on(r*10+c+1)))rows++;for(let c=0;c<10;c++)if([...Array(10)].every((_,r)=>on(r*10+c+1)))cols++;const n=[...Array(100)].filter((_,i)=>on(i+1)).length,el=document.getElementById("clubscore");if(el)el.textContent=`${n} drawn · full rows: ${rows} · full columns: ${cols}`}
+function ccc(d){const it=(d.items||"").split("\n").map(x=>x.trim()).filter(Boolean).slice(0,20);return `<h2 style="margin-top:14px">Worksheet</h2><p class="sm muted">Study the item, fold to cover it, write it from memory, then unfold and compare. If it doesn't match, cross it out, study it again and redo it.</p><div class="sheet"><table class="g ccc"><thead><tr><th>Model</th><th class="fold">fold</th><th>Response</th><th>Response</th></tr></thead><tbody>${(it.length?it:["","","","",""]).map(x=>`<tr><td><b>${esc(x)}</b></td><td class="fold"></td><td></td><td></td></tr>`).join("")}</tbody></table></div>`}
+function pointcard(d){const n=Math.min(12,Math.max(1,+d.periods||6)),col={Red:"#ff5a5f",Yellow:"#ffd23f",Blue:"#4b8bff",Green:"#26de81",Purple:"#9b6bff"}[d.level]||"#cfdedc";
+ return `<h2 style="margin-top:14px">Card (print)</h2><div class="sheet"><div class="ptc" style="border-color:${col}"><div class="row" style="align-items:center"><b style="flex:1;font-size:20px">${esc(d.level||"")} Level Card</b><span>${esc(d.name||"Name")} · ${esc(d.date||"")}</span></div>
+ <table class="g"><thead><tr><th>Period</th><th>On task</th><th>${esc(d.goal1||"Goal 1")}</th><th>${esc(d.goal2||"Goal 2")}</th><th>Missed-point codes</th></tr></thead><tbody>${Array.from({length:n},(_,i)=>`<tr><td>${i+1}</td><td></td><td></td><td></td><td></td></tr>`).join("")}</tbody></table>
+ <p class="sm">Codes: ${esc(d.codes||"")}</p><div class="row"><span style="flex:1"><b>Home note:</b> Today was  A  B  C  D  E</span><span>Teacher initials ____ Parent initials ____</span></div><div class="ln">Comments:</div></div></div>`}
 function form(f){const d=f.d,F=FORMS[f.type];
  app.innerHTML=`<div class="card"><div class="row noprint" style="align-items:center;margin-bottom:8px"><a class="btn sm" href="#${f.type}">Back</a><span class="status" id="status" style="flex:1"></span><button class="btn sm" data-act="print">Print</button><button class="btn sm" data-act="copy">Make a copy</button><button class="btn sm del" data-act="del">Delete</button></div>
  <h1>${F.full}</h1><div class="row" style="margin-top:6px"><label class="f">${F.who} name<input type="text" data-k="name" value="${v(d,"name")}"></label><label class="f" style="flex:0 1 180px">Date<input type="date" data-k="date" value="${v(d,"date")}"></label></div>
  ${F.parts.map(p=>part(p,d)).join("")}</div><p class="credit">${CREDIT[f.type]?esc(CREDIT[f.type])+" ":""}A screening or planning form. Decisions about a student's plan are made by the team.</p>`;
  refresh(f)}
-function refresh(f){const d=f.d;if(f.type==="fast")fastScore(d);if(f.type==="obs"){markObs(d);obsTot(d)}if(f.type==="mswor")msworTot(d);if(f.type==="checkout")earnCheck(d)}
+function refresh(f){const d=f.d;if(f.type==="fast")fastScore(d);if(f.type==="obs"){markObs(d);obsTot(d)}if(f.type==="mswor")msworTot(d);if(f.type==="checkout")earnCheck(d);if(f.type==="probe")probeScore(d);if(f.type==="selfmon")smScore(d);if(f.type==="club")clubScore(d);if(["punch","tootle","ccc","pointcard"].includes(f.type)){const sh=document.querySelector(".sheet");if(sh){const k=f.type;const P={punch,tootle,ccc,pointcard}[k];const tmp=document.createElement("div");tmp.innerHTML=P(d);const ns=tmp.querySelector(".sheet");if(ns)sh.replaceWith(ns)}}}
 app.addEventListener("input",e=>{if(!CUR)return;const t=e.target,d=CUR.d;
+ if(t.dataset.req!==undefined){d.reqs[+t.dataset.req]=t.value;CUR.at=Date.now();save();return}
  if(t.dataset.q!==undefined){d.qs[+t.dataset.q][0]=t.value;CUR.at=Date.now();save();return}
  if(t.dataset.good!==undefined){d.qs[+t.dataset.good][1]=t.value==="1"?1:0;CUR.at=Date.now();save();earnCheck(d);return}
  const k=t.dataset.k;if(!k)return;
@@ -307,11 +359,13 @@ app.addEventListener("input",e=>{if(!CUR)return;const t=e.target,d=CUR.d;
  CUR.at=Date.now();save();const m=k.match(/^h(\d+)-/);if(m){const p=document.querySelector(`[data-hyp="${m[1]}"]`);if(p)p.innerHTML=hypText(d,+m[1])}refresh(CUR)});
 
 /* ---------- buttons ---------- */
-document.addEventListener("click",e=>{const b=e.target.closest("[data-new],[data-act],[data-row],[data-more],[data-live],[data-code],[data-ti],[data-addq],[data-delq]");if(!b||document.documentElement.classList.contains("pe-on"))return;
+document.addEventListener("click",e=>{const b=e.target.closest("[data-addreq],[data-club],[data-new],[data-act],[data-row],[data-more],[data-live],[data-code],[data-ti],[data-addq],[data-delq]");if(!b||document.documentElement.classList.contains("pe-on"))return;
  if(b.dataset.new){const f={id:uid(),type:b.dataset.new,at:Date.now(),d:{date:today()}};ALL[f.id]=f;save();location.hash="f-"+f.id;return}
  const d=CUR&&CUR.d;
  if(b.dataset.row&&d){d["n-"+b.dataset.row]=+b.dataset.n+1;save();form(CUR);return}
  if(b.dataset.more&&d){d["n-"+b.dataset.more]=Math.max(1,d["n-"+b.dataset.more]||1)+1;save();form(CUR);return}
+ if(b.dataset.addreq&&d){d.reqs.push("Please ...");save();form(CUR);return}
+ if(b.dataset.club&&d){const k="c"+b.dataset.club;d[k]=!d[k];b.classList.toggle("on",d[k]);CUR.at=Date.now();save();clubScore(d);return}
  if(b.dataset.addq&&d){d.qs.push(["New question",0]);save();form(CUR);return}
  if(b.dataset.delq&&d){d.qs.splice(+b.dataset.delq,1);save();form(CUR);return}
  if(b.dataset.code&&d){const k=b.closest(".codes").dataset.who+d.cur;d[k]=d[k]===b.dataset.code?"":b.dataset.code;CUR.at=Date.now();save();const s=document.querySelector(`select[data-k="${k}"]`);if(s)s.value=d[k];markObs(d);obsTot(d);return}

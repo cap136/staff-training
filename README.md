@@ -14,6 +14,7 @@ Live site: https://cap136.github.io/staff-training/
   4. Collaborative & Proactive Solutions: problems not behavior, writing unsolved problems, Plan B (Lessons 7 to 9, added Dec 17, 2026)
   5. FBAs and Behavior Plans: define and measure, find the function, from FBA to plan (Lessons 10 to 12, added Dec 17, 2026)
   6. CHAMPS Classroom Management: level of support and the plan, teaching CHAMPS expectations, encouraging and correcting (Lessons 13 to 15, added Dec 17, 2026)
+  7. Tough Kid Tools: requests that work, motivation tools, levels/home notes/self-monitoring (Lessons 16 to 18, added Dec 17, 2026)
   Add a lesson by copying a `{n:..}` block. Lesson numbers keep counting up across units. To add a unit, make `data/unit04.js` and add `<script src="data/unit04.js"></script>` after unit03 in `index.html`.
 - Unit looks: change a unit's look, colors or picture in `UT` in `index.html`.
 - **Pictures on every page** (`pics.js`, `pics.css`, Dec 17, 2026): Picture on the bottom bar opens one Add a picture box on every page, including the survey and quiz screens: My pictures (everything added before, kept in the `_pics` row of the Pages tab), Device or link (also paste or drag a picture onto the page; Drive and Dropbox share links work), Elements (Iconify), Pictograms (ARASAAC), Photos (Openverse) and From my slides (`slides/pics.json`). Pictures that need a credit add it at the bottom of the page. Any part of a page can hold a picture (pick it, then the picture button). Every bank, topic, slideshow, book, video or other thing in a bank can have a cover picture.
@@ -45,6 +46,11 @@ Ways to respond and warm-up ideas adapted from the OTR Mini Poster and OTR Slide
 - Two more fill-in forms on the forms page (`fba/`, now called Behavior and Classroom Forms): Classroom Management Plan (all 11 items) and CHAMPS Expectations for one activity.
 - **Licensed files are never put in this public repo.** The Ancora reproducibles (CHAMPS 1.1, 1.1W, 1.2, 1.3, 1.3P and the Rhode and Jenson Behavior Observation Form) live in the private Drive folder "Staff Training – Private Handouts (licensed, do not post)". Their bank items have `"priv":1`: they only show on devices where the Editor PIN was typed, and the links open in Drive, so only people that folder is shared with can open them. To let a staff member use them, share the Drive folder (or a file) with them as Viewer.
 - `banks.js`: `ok()` hides `priv` items unless `mine()`.
+
+## Tough Kid tools (Dec 17, 2026)
+- Unit 7 (`data/unit07.js`) and the slideshow **Tough Kid Tools** (`slides/tough-kid.json`, 12 slides), based on ideas from The Tough Kid Book (Rhode and Jenson), in our own words.
+- 37 licensed Tough Kid forms (print and fillable) are in the private Drive folder "Tough Kid (Rhode and Jenson) forms" inside "Staff Training – Private Handouts". Each has a `priv` bank item under the topic **Tough Kid tools**, plus one item for the whole folder.
+- Our own versions on the forms page (`fba/`): Compliance Probe (percentage), ABC Assessment, Classroom Rules (with a checklist), Behavior Contract, Weekly Self-Monitoring (points), Social Skills Lesson, Classroom Setup Check, and print tools: Punch Cards, Tootling Cards, 100 Club board (counts full rows/columns) and tickets, Cover Copy Compare worksheet and mastered list, Daily Point Card and Home Note (level colors). Print on those prints just the cards or worksheet.
 
 ## Save points
 - **Save point 1 – Start (Dec 12, 2026):** branch `save-point-1` on GitHub (frozen copy of the code; do not edit it). Page edits frozen in the sheet tab "Save point – Save point 1 - Start (Dec 12, 2026 2.32 PM)". Everything after this is listed in the sheet's Change Log tab (newest at the top) and in the Code Log.
