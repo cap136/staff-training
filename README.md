@@ -12,6 +12,7 @@ Live site: https://cap136.github.io/staff-training/
   2. Why Behavior Happens: the four functions, reinforcement (Lessons 3 to 4)
   3. Staying Calm in Hard Moments: de-escalation, following the plan (Lessons 5 to 6)
   4. Collaborative & Proactive Solutions: problems not behavior, writing unsolved problems, Plan B (Lessons 7 to 9, added Dec 17, 2026)
+  5. FBAs and Behavior Plans: define and measure, find the function, from FBA to plan (Lessons 10 to 12, added Dec 17, 2026)
   Add a lesson by copying a `{n:..}` block. Lesson numbers keep counting up across units. To add a unit, make `data/unit04.js` and add `<script src="data/unit04.js"></script>` after unit03 in `index.html`.
 - Unit looks: change a unit's look, colors or picture in `UT` in `index.html`.
 - **Pictures on every page** (`pics.js`, `pics.css`, Dec 17, 2026): Picture on the bottom bar opens one Add a picture box on every page, including the survey and quiz screens: My pictures (everything added before, kept in the `_pics` row of the Pages tab), Device or link (also paste or drag a picture onto the page; Drive and Dropbox share links work), Elements (Iconify), Pictograms (ARASAAC), Photos (Openverse) and From my slides (`slides/pics.json`). Pictures that need a credit add it at the bottom of the page. Any part of a page can hold a picture (pick it, then the picture button). Every bank, topic, slideshow, book, video or other thing in a bank can have a cover picture.
@@ -31,6 +32,12 @@ Ways to respond and warm-up ideas adapted from the OTR Mini Poster and OTR Slide
 - The Lives in the Balance paperwork is in `files/cps/` and in the Handouts bank under the topic **CPS and Plan B**: CPS Overview, ASUP 2024, ALSUP 2020, ASUP Meeting Checklist, Plan B Meeting Checklist, Plan B Cheat Sheet, Plan B Builds Skills, Problem Solving Plan, and the sample CPS-flavored IEP.
 - **Fill-in forms** at `cps/` (https://cap136.github.io/staff-training/cps/): ASUP (skills checklist, school or home prompts, wording check on each unsolved problem), Problem Solving Plan (offers the problems from that child's ASUP), Plan B Meeting Checklist and ASUP Meeting Checklist (1 to 5 with comments and an average). Filled-in forms stay on the device only (they hold student information), with Print, Make a copy, and Download / Load a copy.
 - Bank links can now point at the site's own `files/` and `cps/` pages.
+
+## FBAs and behavior plans (Dec 17, 2026)
+- Unit 5 (`data/unit05.js`) and the slideshow **FBAs and Behavior Plans** (`slides/fba-bip.json`, 14 slides).
+- Shareable paperwork in `files/fba/` and the Handouts bank under **FBAs and assessments**: FBA Summary Report (O'Neill model), FBA Prevent-Teach-Reinforce template (Word), FACTS teacher interview, FAST, 10-second Behavior Observation Form, Frustration Pattern Finder, 57 Questions (TEACCH), MSWOR.
+- The behavior plan, cheat sheet and self check-out sheet she sent named real students and staff, so they are NOT in the repo. Blank versions were rebuilt as fill-in forms instead.
+- **Fill-in forms** at `fba/`: FACTS interview, FAST (scores itself), FBA summary, FBA (Prevent-Teach-Reinforce) with a hypothesis builder, Behavior Observation (10-second timer, target and peer codes, teacher interaction counts, totals and percentages), MSWOR (totals and top 3), Frustration Pattern Finder, Behavior Plan, Cheat Sheet, Self Check-out (questions can be changed; shows which blocks were earned). Same saving as the CPS forms: this device only, with Print, Make a copy, Download / Load a copy.
 
 ## Save points
 - **Save point 1 – Start (Dec 12, 2026):** branch `save-point-1` on GitHub (frozen copy of the code; do not edit it). Page edits frozen in the sheet tab "Save point – Save point 1 - Start (Dec 12, 2026 2.32 PM)". Everything after this is listed in the sheet's Change Log tab (newest at the top) and in the Code Log.
