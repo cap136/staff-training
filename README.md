@@ -11,6 +11,7 @@ Live site: https://cap136.github.io/staff-training/
   1. Behavior Basics: observable behavior, the ABCs (Lessons 1 to 2)
   2. Why Behavior Happens: the four functions, reinforcement (Lessons 3 to 4)
   3. Staying Calm in Hard Moments: de-escalation, following the plan (Lessons 5 to 6)
+  4. Collaborative & Proactive Solutions: problems not behavior, writing unsolved problems, Plan B (Lessons 7 to 9, added Dec 17, 2026)
   Add a lesson by copying a `{n:..}` block. Lesson numbers keep counting up across units. To add a unit, make `data/unit04.js` and add `<script src="data/unit04.js"></script>` after unit03 in `index.html`.
 - Unit looks: change a unit's look, colors or picture in `UT` in `index.html`.
 - **Pictures on every page** (`pics.js`, `pics.css`, Dec 17, 2026): Picture on the bottom bar opens one Add a picture box on every page, including the survey and quiz screens: My pictures (everything added before, kept in the `_pics` row of the Pages tab), Device or link (also paste or drag a picture onto the page; Drive and Dropbox share links work), Elements (Iconify), Pictograms (ARASAAC), Photos (Openverse) and From my slides (`slides/pics.json`). Pictures that need a credit add it at the bottom of the page. Any part of a page can hold a picture (pick it, then the picture button). Every bank, topic, slideshow, book, video or other thing in a bank can have a cover picture.
@@ -24,6 +25,12 @@ Live site: https://cap136.github.io/staff-training/
 - Lesson Planner buttons are off for now. `planner/staff-training.json` is ready if you hook it up later: `node tools/build-planner-feed.js . planner/staff-training.json`
 
 Ways to respond and warm-up ideas adapted from the OTR Mini Poster and OTR Slide Template Menu (St. Croix River Education District, CC BY-NC-SA 4.0).
+
+## CPS and Plan B (Dec 17, 2026)
+- Unit 4 (`data/unit04.js`) and the slideshow **Collaborative & Proactive Solutions** (`slides/cps-plan-b.json`, 17 slides, editable like the others).
+- The Lives in the Balance paperwork is in `files/cps/` and in the Handouts bank under the topic **CPS and Plan B**: CPS Overview, ASUP 2024, ALSUP 2020, ASUP Meeting Checklist, Plan B Meeting Checklist, Plan B Cheat Sheet, Plan B Builds Skills, Problem Solving Plan, and the sample CPS-flavored IEP.
+- **Fill-in forms** at `cps/` (https://cap136.github.io/staff-training/cps/): ASUP (skills checklist, school or home prompts, wording check on each unsolved problem), Problem Solving Plan (offers the problems from that child's ASUP), Plan B Meeting Checklist and ASUP Meeting Checklist (1 to 5 with comments and an average). Filled-in forms stay on the device only (they hold student information), with Print, Make a copy, and Download / Load a copy.
+- Bank links can now point at the site's own `files/` and `cps/` pages.
 
 ## Save points
 - **Save point 1 – Start (Dec 12, 2026):** branch `save-point-1` on GitHub (frozen copy of the code; do not edit it). Page edits frozen in the sheet tab "Save point – Save point 1 - Start (Dec 12, 2026 2.32 PM)". Everything after this is listed in the sheet's Change Log tab (newest at the top) and in the Code Log.
