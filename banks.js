@@ -49,7 +49,7 @@ function slideBase(id){const m=/^s:([\w-]+):(\w+)$/.exec(id);if(!m)return null;c
 function get(id){const b=base()[id]||slideBase(id),r=rec(id);if(!b&&!r)return null;const o=Object.assign({id,t:"",d:"",tags:[],links:[]},b,r);if(id.startsWith("s:")&&!slideIds(o.deck).includes(o.sid))o.gone=1;return o}
 function set(id,patch,msg){const r=Object.assign({},rec(id)||{},patch);write({[id]:r},msg)}
 function ids(){const s=new Set(Object.keys(base()));for(const k in pages())if(k.startsWith("_b:")&&!k.startsWith("_b:_")&&!k.startsWith("_b:s:"))s.add(k.slice(3));return [...s]}
-const ok=o=>o&&!o.del&&!o.gone;
+const ok=o=>o&&!o.del&&!o.gone&&(!o.priv||mine());  /* priv: licensed files, only on devices with the Editor PIN (Dec 17 2026) */
 function all(bank,drafts){
  if(bank==="slides"){const out=[];all("decks",drafts).forEach(d=>slidesOf(d.id.slice(2)).forEach(s=>out.push(s)));return out}
  const L=ids().map(get).filter(o=>ok(o)&&o.bank===bank&&(drafts||!o.hid));const ord=(rec("_ord:"+bank)||{}).ids;

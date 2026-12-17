@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>FBA and Behavior Plan Forms</title>
+<title>Behavior and Classroom Forms</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@400;700;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../editor.css?v=14">
@@ -82,8 +82,8 @@ table.g td textarea,table.g td input{margin:0;min-height:38px}
 </head>
 <body>
 <header class="top">
- <a class="brand" href="./">FBA and Behavior Plan Forms</a>
- <div class="r"><a class="btn ghost sm" href="../cps/">CPS forms</a><a class="btn ghost sm" href="../#u5">FBA training</a><a class="btn ghost sm" href="../">Staff Training</a></div>
+ <a class="brand" href="./">Behavior and Classroom Forms</a>
+ <div class="r"><a class="btn ghost sm" href="../cps/">CPS forms</a><a class="btn ghost sm" href="../#u5">FBA training</a><a class="btn ghost sm" href="../#u6">CHAMPS training</a><a class="btn ghost sm" href="../">Staff Training</a></div>
 </header>
 <nav class="tabs noprint" id="tabs"></nav>
 <main id="app" class="wrap"></main>
@@ -117,7 +117,7 @@ fast:{t:"FAST",full:"FAST: Functional Analysis Screening Tool",pdf:"fast.pdf",wh
  TB("likely","Most and least likely",["","Days/times","Settings/activities","Persons present"],0),
  A("before","What usually happens right before the problem behavior?"),A("after","What usually happens right after?"),A("treat","Current treatments"),
  {t:"fast"}]},
-obs:{t:"Observation",full:"Behavior Observation (10-second intervals)",pdf:"behavior-observation-form.pdf",who:"Target student",parts:[
+obs:{t:"Observation",full:"Behavior Observation (10-second intervals)",who:"Target student",parts:[
  T("grade","Grade"),T("school","School"),T("teacher","Teacher"),T("observer","Observer"),T("classtype","Type of class"),T("activity","Class activity"),
  {k:"cond",l:"Condition",t:"radio",o:["Teacher-directed whole class","Teacher-directed small group","Independent work session"]},{t:"obs"},A("notes","Comments and notes")]},
 mswor:{t:"MSWOR",full:"MSWOR Preference Assessment",pdf:"mswor.pdf",who:"Student",parts:[{t:"mswor"}]},
@@ -149,6 +149,28 @@ fbaptr:{t:"FBA (PTR)",full:"Functional Behavioral Assessment (Prevent, Teach, Re
  TB("ptr","",["Behavior","Prevent data (antecedent)","Teach data","Reinforce data (consequence)","Possible function"],3),{t:"hyp"},
  A("summary","Summary of behavior patterns from tracking"),A("incidents","Incident reports and office referrals (time of day, location, others involved)"),
  H("Behavior intervention strategies","Based on the FBA data above."),TB("strat","",["","Prevent","Teach","Reinforce"],0)]},
+cmp:{t:"Classroom Plan",full:"Classroom Management Plan (CHAMPS)",who:"Teacher",parts:[
+ T("year","School year"),T("room","Room number"),T("grade","Grade level or class"),
+ {k:"level",l:"Level of support I plan to set up",t:"radio",o:["High","Medium","Low"]},
+ H("1. Guidelines for Success","3 to 5 traits, habits or attitudes that lead to success, not specific behaviors."),TB("gfs","",["Guideline"],5),A("gfs_post","Where and how they will be posted"),
+ H("2. Posted rules","3 to 6 rules, stated positively, describing specific behaviors you can see."),TB("rules","",["Rule"],6),A("rules_post","Where and how they will be posted"),
+ H("3. Attention signal","Something students both see and hear. Teach them to stop, look and listen within a few seconds."),A("signal",""),
+ H("4. Beginning and ending routines"),A("r_enter","Entering class"),A("r_open","Opening activities (and what happens with tardies)"),A("r_unprep","Students without materials"),A("r_absent","Students returning after an absence"),A("r_end","End of class or period"),A("r_dismiss","Dismissal"),
+ H("5. CHAMPS expectations for activities and transitions","Fill in one row for each activity or transition. The CHAMPS Expectations form has room for more detail."),TB("champs","",["Activity or transition","Conversation","Help","Activity","Movement","Participation"],6),
+ H("6. Family contact"),A("family",""),
+ H("7. Managing student assignments"),A("a_assign","Assigning classwork and homework"),A("a_collect","Collecting completed work"),A("a_return","Returning completed work"),A("a_records","Keeping records and letting students know their grades"),A("a_late","Late and missing work"),
+ H("8. Student technology use"),A("tech",""),
+ H("9. Long-range goals"),A("goals",""),
+ H("10. Interacting positively and encouraging students"),A("positive","How you'll greet, notice and praise students, and your goal for positive to corrective interactions"),
+ H("11. Correcting misbehavior"),A("early","Early-stage corrections (proximity, a look, a quiet reminder)"),A("conseq","Consequences for rule violations")]},
+champs:{t:"CHAMPS Expectations",full:"CHAMPS Expectations for One Activity",who:"Activity or transition",parts:[
+ T("teacher","Teacher"),
+ A("c","Conversation: can students talk? About what, with whom, how loud, how long?"),
+ A("h","Help: how do students get questions answered and get your attention? What do they do while they wait?"),
+ A("a","Activity: what is the task or objective? What is the end product?"),
+ A("m","Movement: can students get out of their seats? For what? Do they need permission?"),
+ A("p","Participation: what does working on it look and sound like? What does not working look like?"),
+ A("s","Success: how will you teach, post and give feedback on these expectations?")]},
 summary:{t:"FBA Summary",full:"Functional Behavioral Assessment Summary Report",pdf:"fba-summary-report-model.pdf",who:"Student",parts:[
  T("age","Age"),T("interviewer","Interviewer"),T("resp","Respondents (and roles)"),
  H("I. Describe the behaviors of concern"),TB("beh","",["Behavior","Topography","Frequency","Duration","Magnitude"],4),A("seq","Do the behaviors happen together in a predictable sequence, or on their own?"),
@@ -165,8 +187,8 @@ frust:{t:"Frustration Patterns",full:"Frustration Pattern Finder",pdf:"frustrati
  {k:"ppl",l:"Other people: who is there?",t:"checks",o:["Parent","Grandparent(s)","Sibling(s)","Other kid(s)","Other caregiver(s)","Pet(s)","Other"]},
  A("react","How do other people's reactions affect the behavior?"),
  {k:"oth",l:"Other factors that may add to the frustration",t:"checks",o:["Academic struggles","Trouble sleeping","Family changes","Sick relative","Caregiver's stress levels","TV very loud or always on","Other"]},A("notes","Notes")]}};
-const ORDER=["facts","fast","summary","fbaptr","obs","mswor","frust","plan","cheat","checkout"];
-const CREDIT={facts:"Functional Behavior Interview (Teacher), FACTS format.",fast:"FAST © 2005 The Florida Center on Self-Injury (Iwata and DeLeon). Scores show the likely source of reinforcement to check with observation.",obs:"Behavior Observation Form © 2020 Ginger Rhode and William R. Jenson, ancorapublishing.com.",summary:"Adapted from O'Neill, Horner, Albin, Sprague, Storey and Newton (1997), Functional Assessment and Program Development for Problem Behavior.",frust:"Frustration Pattern Finder © 2019 Understood for All, Inc.",mswor:"Multiple Stimulus Without Replacement preference assessment."};
+const ORDER=["facts","fast","summary","fbaptr","obs","mswor","frust","plan","cheat","checkout","cmp","champs"];
+const CREDIT={facts:"Functional Behavior Interview (Teacher), FACTS format.",fast:"FAST © 2005 The Florida Center on Self-Injury (Iwata and DeLeon). Scores show the likely source of reinforcement to check with observation.",obs:"Behavior Observation Form © 2020 Ginger Rhode and William R. Jenson, ancorapublishing.com.",summary:"Adapted from O'Neill, Horner, Albin, Sprague, Storey and Newton (1997), Functional Assessment and Program Development for Problem Behavior.",frust:"Frustration Pattern Finder © 2019 Understood for All, Inc.",mswor:"Multiple Stimulus Without Replacement preference assessment.",cmp:"Item headings follow the CHAMPS approach (Randy Sprick, Ancora Publishing). The original forms are in your private Drive.",champs:"CHAMPS: Conversation, Help, Activity, Movement, Participation, Success (Randy Sprick, Ancora Publishing)."};
 
 /* ---------- saving: this device only ---------- */
 const KEY="stt-fba-forms";let ALL={};try{ALL=JSON.parse(localStorage.getItem(KEY)||"{}")||{}}catch(e){ALL={}}
@@ -182,7 +204,7 @@ function route(){const h=(location.hash||"").slice(1),f=h.startsWith("f-")?ALL[h
 window.addEventListener("hashchange",route);
 function blank(k){const F=FORMS[k];return F.pdf?`<a class="btn" href="../files/fba/${F.pdf}" target="_blank" rel="noopener">Blank PDF</a>`:F.docx?`<a class="btn" href="../files/fba/${F.docx}">Blank Word file</a>`:""}
 function item(f){return `<a class="li" href="#f-${f.id}"><b>${esc(f.d.name||"No name yet")}</b><span class="muted sm">${FORMS[f.type].t}${f.d.date?" · "+esc(f.d.date):""}</span></a>`}
-function home(){app.innerHTML=`<div class="card"><h1>FBA and behavior plan forms</h1><p>Fill these in on a phone or computer. What you type is kept on this device only (it is never sent to the Staff Training sheet), so print it or download a copy to keep it somewhere else.</p>
+function home(){app.innerHTML=`<div class="card"><h1>Behavior and classroom forms</h1><p>Fill these in on a phone or computer. What you type is kept on this device only (it is never sent to the Staff Training sheet), so print it or download a copy to keep it somewhere else.</p>
  <div class="row noprint"><button class="btn" data-act="export">Download a copy of all forms</button><label class="btn">Load a copy<input type="file" accept=".json" data-act="import" hidden></label></div></div>`;list(ORDER,1)}
 function list(keys,add){if(!add)app.innerHTML="";app.insertAdjacentHTML("beforeend",keys.map(k=>{const n=Object.values(ALL).filter(f=>f.type===k).sort((a,b)=>(b.at||0)-(a.at||0));
  return `<div class="card"><div class="row" style="align-items:center"><h2 style="flex:1;margin:0">${FORMS[k].full}</h2><button class="btn pri" data-new="${k}">Start a new one</button>${blank(k)}</div>${n.length?`<div class="list" style="margin-top:10px">${n.map(item).join("")}</div>`:`<p class="muted sm">None yet.</p>`}</div>`}).join(""))}
