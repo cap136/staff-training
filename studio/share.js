@@ -32,7 +32,9 @@ function gate(el,go,title){el.innerHTML=`<section class="rb shc">${title||""}<h2
  el.querySelector("[data-y]").onclick=()=>{const u=name(el);if(u){keep(u);go(u)}};el.querySelector("[data-n]").onclick=()=>go("")}
 /* offered at the end. rec() gives {site,tid,t,w,right,of,ans} */
 function offer(el,api,rec){el.innerHTML=`<details class="shc sho"><summary>${esc(word("cq"))}</summary><div class="shw">${list()}</div>${field()}<div class="row"><button type="button" class="b yel" data-y>Yes, save my answers</button></div></details>`;wire(el);
- const set=id(12),y=el.querySelector("[data-y]");y.onclick=async()=>{const u=name(el);if(!u)return;y.disabled=true;y.textContent="Saving…";try{await send(api,Object.assign({u,set},rec()));el.innerHTML=`<p class="shd" role="status">Saved under <b>${esc(u)}</b>. Thank you.</p>`}catch(e){y.disabled=false;y.textContent="Try again";el.querySelector(".bad").textContent="That didn't save. Check your internet and try again."}}}
+ const set=id(12),y=el.querySelector("[data-y]");y.onclick=async()=>{const u=name(el);if(!u)return;y.disabled=true;y.textContent="Saving…";try{await send(api,Object.assign({u,set},rec()));el.innerHTML=`<p class="shd" role="status">Saved under <b>${esc(u)}</b>. Thank you.</p>`}catch(e){y.disabled=false;y.textContent="Try again";el.querySelector(".bad").textContent=why(e)}}}
+/* why a save failed, in plain words */
+const why=e=>e&&e.ok===false&&e.error!=="busy"?"Saving isn't switched on yet. Let the person running this know.":"That didn't save. Check your internet and try again.";
 /* an answer in plain words */
 const say=(k,o,a)=>a==null?"":Array.isArray(a)?a.map(i=>o[i]).join(" > "):["pick","tf","poll"].includes(k)?String(o[a]==null?a:o[a]):String(a);
-return {me,idea,id,word,DEF,field,wire,name,send,forget,gate,offer,say,list,esc}})();
+return {me,idea,id,word,DEF,field,wire,name,send,forget,gate,offer,why,say,list,esc}})();
