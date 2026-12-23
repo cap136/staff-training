@@ -5,6 +5,7 @@ window.STUDIO={
  title:"Story and Game Maker",
  day:"../day/",      /* the Morning to Night game ("" = no link) */
  home:"../",
+ data:"../baseline/", /* the Baseline Data page */
  api:"https://script.google.com/macros/s/AKfycbwV3zygeFlEQ8-wmbO-m1EWiYX3uxbj5nOVFd6Sperlqf635dt68m2AvJhkKLx1ERMK/exec",
  ls:"stt-pe",        /* same browser name as the site's page editor, so the Editor PIN is only typed once per device */
  pre:"_st:",         /* rows in the sheet's Pages tab start with this */

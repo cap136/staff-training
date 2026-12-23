@@ -79,7 +79,7 @@ const canEdit=()=>!API||!!pin();
 const setState=s=>{state=s;onState(s)};
 async function post(body,keep){const r=await fetch(API,{method:"POST",keepalive:!!keep,body:JSON.stringify(Object.assign({key:pin()},body))});return r.json()}
 const keepLocal=()=>{put(SK+"-studio",DOCS);put(SK+"-studio-dirty",[...DIRTY])};
-async function load(){if(!API)return;try{const j=await (await fetch(API+"?action=all&t="+Date.now())).json();if(!j.ok)throw 0;PAGES=j.pages||{};Object.assign(PICS,j.pics||{});const old=DOCS;DOCS={};for(const k in PAGES)if(k.startsWith(PRE))DOCS[k.slice(PRE.length)]=PAGES[k];for(const id of DIRTY)if(!id.startsWith("="))old[id]?DOCS[id]=old[id]:delete DOCS[id];keepLocal();if(DIRTY.size)push()}catch(e){setState("Can't reach the sheet. Showing what's on this device.")}}
+async function load(){if(!API)return;try{const j=await (await fetch(API+"?action=all&t="+Date.now())).json();if(!j.ok)throw 0;const lb=DIRTY.has("=_labels")&&PAGES._labels;PAGES=j.pages||{};if(lb)PAGES._labels=lb;Object.assign(PICS,j.pics||{});const old=DOCS;DOCS={};for(const k in PAGES)if(k.startsWith(PRE))DOCS[k.slice(PRE.length)]=PAGES[k];for(const id of DIRTY)if(!id.startsWith("="))old[id]?DOCS[id]=old[id]:delete DOCS[id];keepLocal();if(DIRTY.size)push()}catch(e){setState("Can't reach the sheet. Showing what's on this device.")}}
 /* "=" keys are other rows (the bank card for a story, the My pictures list) */
 function queue(k){DIRTY.add(k);keepLocal();setState(API?"Saving…":"Saved on this device");clearTimeout(pushT);if(API)pushT=setTimeout(push,900)}
 async function push(keep){if(!API||busy||!DIRTY.size)return;if(!pin()){setState("Saved on this device");return}busy=true;let bad="";
@@ -108,13 +108,18 @@ function rows(L){const o=[],n=b=>b.k==="scene"||b.k==="idea";for(let i=0;i<L.len
 /* ---------- typing right on the page ----------
    Any words marked with W() can be tapped and typed on devices with the Editor PIN. They save to the session itself, so they change everywhere it shows. */
 const W=(d,b,f,rich)=>canEdit()&&API&&!d.ready?` contenteditable="${rich?"true":"plaintext-only"}" spellcheck="true" data-w="${esc([d.id,b?b.id:"",f].join("|"))}"`:"";
+/* Words that belong to a page and not to a session (a header, the consent words): saved together in the "_labels" row. */
+const lv=(k,def)=>(PAGES._labels||{})[k]||def,L=k=>canEdit()&&API?` contenteditable="plaintext-only" spellcheck="true" data-l="${esc(k)}"`:"";let lOld=null;
+document.addEventListener("focusin",e=>{const t=e.target;if(t.dataset&&t.dataset.l)lOld={k:t.dataset.l,v:(PAGES._labels||{})[t.dataset.l]||"",now:t.innerText}});
+document.addEventListener("input",e=>{const t=e.target;if(!t.dataset||!t.dataset.l)return;const v=t.innerText.replace(/\n$/,"");PAGES._labels=Object.assign({},PAGES._labels,{[t.dataset.l]:v});$$("[data-l]").forEach(x=>{if(x!==t&&x.dataset.l===t.dataset.l)x.textContent=v});queue("=_labels")});
+document.addEventListener("focusout",e=>{const t=e.target,o=lOld;if(!t.dataset||!t.dataset.l||!o)return;lOld=null;if(t.innerText===o.now)return;toast("Changed. It saves by itself.","Undo",()=>{PAGES._labels=Object.assign({},PAGES._labels,{[o.k]:o.v});$$("[data-l]").forEach(x=>{if(x.dataset.l===o.k)x.textContent=o.now});queue("=_labels")})});
 let wOld=null;
 document.addEventListener("focusin",e=>{const t=e.target;if(t.dataset&&t.dataset.w){const d=doc(t.dataset.w.split("|")[0]);wOld=d&&{id:d.id,was:!!DOCS[d.id],j:JSON.stringify(d)}}});
 document.addEventListener("input",e=>{const t=e.target;if(!t.dataset||!t.dataset.w)return;const [id,bid,f]=t.dataset.w.split("|"),d=doc(id);if(!d)return;const o=bid?d.blocks.find(b=>b.id===bid):d;if(!o)return;o[f]=f==="h"?clean(t.innerHTML):t.innerText.replace(/\n$/,"");saveDoc(d);
  $$("[data-w]").forEach(x=>{if(x!==t&&x.dataset.w===t.dataset.w)f==="h"?x.innerHTML=o[f]:x.textContent=o[f]})});
 document.addEventListener("focusout",e=>{const t=e.target;if(!t.dataset||!t.dataset.w||!wOld)return;const o=wOld,d=doc(o.id);wOld=null;if(!d)return;const a=JSON.parse(o.j);delete a.up;const b=clone(d);delete b.up;if(JSON.stringify(a)===JSON.stringify(b))return;
  toast(API?"Changed. It saves by itself.":"Changed.","Undo",()=>{if(o.was)saveDoc(JSON.parse(o.j));else delDoc(o.id);dispatchEvent(new HashChangeEvent("hashchange"))})});
-document.addEventListener("keydown",e=>{const t=e.target;if(t.dataset&&t.dataset.w&&e.key==="Escape"){e.stopPropagation();t.blur()}},true);
+document.addEventListener("keydown",e=>{const t=e.target;if(t.dataset&&(t.dataset.w||t.dataset.l)&&e.key==="Escape"){e.stopPropagation();t.blur()}},true);
 document.addEventListener("paste",e=>{const t=e.target.closest&&e.target.closest('[data-w$="|h"]');if(t){e.preventDefault();document.execCommand("insertText",false,e.clipboardData.getData("text/plain"))}});
 
 /* ---------- pictures ---------- */
@@ -173,6 +178,6 @@ async function lessons(){if(!C.lessons)return [];if(LES)return LES;window.PE=win
   const all=[].concat(...bl).slice(0,15);if(all.length)LES.push({id:"L"+l.n,kind:"game",ready:1,t:l.t,d:`Lesson ${l.n} · ${u.t}`,unit:u.n,theme:["lake","plum","pine","night","brick","ink"][u.n%6],blocks:all})}));return LES}
 const find=async id=>doc(id)||ready().find(d=>d.id===id)||(await lessons()).find(d=>d.id===id)||null;
 
-return {C,$,$$,esc,uid,clone,get,put,IC,T,COL,LET,SCORED,blank,tile,TH,themeCss,API,LS,pin,canEdit,post,load,push,doc,docs:()=>Object.values(DOCS).concat(Object.values(BASE).filter(d=>!DOCS[d.id]).map(clone)),isBase:id=>!!BASE[id],changed:id=>!!(BASE[id]&&DOCS[id]),SK,saveDoc,delDoc,topics,src,https,media,clean,putPic,words,label,time,toast,speak,shuffle,norm,copy,link,grade,points,gap,lessons,ready,find,rows,W,kindOf,KN,count,PRE,
+return {C,$,$$,esc,uid,clone,get,put,IC,T,COL,LET,SCORED,blank,tile,TH,themeCss,API,LS,pin,canEdit,post,load,push,doc,docs:()=>Object.values(DOCS).concat(Object.values(BASE).filter(d=>!DOCS[d.id]).map(clone)),isBase:id=>!!BASE[id],changed:id=>!!(BASE[id]&&DOCS[id]),SK,saveDoc,delDoc,topics,src,https,media,clean,putPic,words,label,time,toast,speak,shuffle,norm,copy,link,grade,points,gap,lessons,ready,find,rows,W,L,lv,kindOf,KN,count,PRE,
  get state(){return state},set onState(f){onState=f}};
 })();
