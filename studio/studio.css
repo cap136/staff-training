@@ -151,3 +151,8 @@ button.op:not(:disabled):hover{background:#f0f5f4}button.op:disabled{opacity:1}.
 .pe-on .pe-view.pe-view [data-w]{outline:0;background:none}.pe-on .pe-view.pe-view .ss>ul>li span[data-w]{background:#fff6cf}.pe-on .pe-view.pe-view [data-w]:focus{background:#fff}
 @media(max-width:760px){.hd h1{font-size:26px}.hd .top-r{flex-wrap:nowrap}.hd>.b{padding:6px 10px}}
 .intro ol,.intro ul{padding-left:1.3em;margin:4px 0}@media(max-width:760px){.hd .top-r{order:1}.hd>.b:first-child{order:0;flex:0 1 auto;white-space:normal;font-size:15px}.hd{flex-wrap:wrap}}
+/* full-width scene with a clip, and the concept under it: two columns inside the block */
+@media(min-width:1000px){.col:not(.ph *)>.bl.w2w.k-scene:has(>.wf){display:grid;grid-template-columns:1.15fr 1fr;column-gap:26px;align-content:start;align-items:start}.bl.w2w.k-scene:has(>.wf)>*{grid-column:2;min-width:0}.bl.w2w.k-scene:has(>.wf)>:first-child{grid-column:1/-1}.bl.w2w.k-scene:has(>.wf)>.wf{grid-column:1;grid-row:2/span 9;max-width:none;width:100%;margin:12px 0 0}
+.bl.w2w.k-idea{display:grid;grid-template-columns:1fr 1.15fr;column-gap:26px;align-content:start;align-items:start}.bl.w2w.k-idea>*{grid-column:1;min-width:0}.bl.w2w.k-idea>:first-child{grid-column:1/-1}.bl.w2w.k-idea>.two2{grid-column:2;grid-row:2/span 7;align-self:stretch}
+.bl.w2w.k-scene:has(>.wf) .ce,.bl.w2w.k-idea .ce{text-align:left}}
+@media(min-width:1000px){.rb.w2w>.sc.v h2,.rb.w2w>.idc h2{font-size:clamp(32px,2.8vw,52px)}.rb.w2w>.sc.v .sw,.rb.w2w>.sc.v .tk p,.rb.w2w>.idc .ix,.rb.w2w>.idc .two2 p{font-size:clamp(21px,1.6vw,29px);line-height:1.4}.rb.w2w>.sc.v .tk{padding:22px 24px}}

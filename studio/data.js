@@ -103,8 +103,8 @@ function bankCard(d){if(!C.bank)return;const k="_b:st-"+d.id,old=PAGES[k];if(!d.
 const topics=()=>{const r=PAGES["_b:_tags"];return ((r&&r.list)||(window.BK_SEED&&BK_SEED.tags)||[]).filter(t=>t[0]!=="fix")};
 
 /* ---------- filling the page ----------
-   Blocks sit two across when they belong together: a scene with the concept after it, and any other two neighbors. The rest go all the way across. */
-function rows(L){const o=[],n=b=>b.k==="scene"||b.k==="idea";for(let i=0;i<L.length;i++){const a=L[i],b=L[i+1],two=b&&(n(a)||n(b)?a.k==="scene"&&b.k==="idea":(i>0||a.k!=="text")&&!(a.k==="text"&&n(L[i+2]||{}))&&!(b.k==="text"&&n(L[i+2]||{})));if(two){o.push("h2w","h2w");i++}else o.push("w2w")}return o}
+   Blocks sit two across when they belong together: a scene with the concept after it (unless the scene has a clip or picture, which needs the full width), and any other two neighbors. The rest go all the way across. */
+function rows(L){const o=[],n=b=>b.k==="scene"||b.k==="idea";for(let i=0;i<L.length;i++){const a=L[i],b=L[i+1],two=b&&(n(a)||n(b)?a.k==="scene"&&b.k==="idea"&&!a.url&&!a.img:(i>0||a.k!=="text")&&!(a.k==="text"&&n(L[i+2]||{}))&&!(b.k==="text"&&n(L[i+2]||{})));if(two){o.push("h2w","h2w");i++}else o.push("w2w")}return o}
 /* ---------- typing right on the page ----------
    Any words marked with W() can be tapped and typed on devices with the Editor PIN. They save to the session itself, so they change everywhere it shows. */
 const W=(d,b,f,rich)=>canEdit()&&API&&!d.ready?` contenteditable="${rich?"true":"plaintext-only"}" spellcheck="true" data-w="${esc([d.id,b?b.id:"",f].join("|"))}"`:"";
