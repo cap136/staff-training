@@ -1,4 +1,4 @@
-/* Staff Training – Page Edits  (Code.gs v5, Dec 23 2026: live games)
+/* Staff Training – Page Edits  (Code.gs v6, Dec 23 2026: live games and party games)
    The Staff Training site (cap136.github.io/staff-training) loads its page edits from this sheet
    and saves them here, so your phone and computer match.
    Tabs (made automatically the first time):
@@ -261,7 +261,7 @@ const GAME_ = {
       const tok = Utilities.getUuid().replace(/-/g, '');
       cache_().put('gr:' + c, JSON.stringify({ tok: tok, n: 0, title: String(b.title || '').slice(0, 95) }), G_TTL);
       cache_().put('gs:' + c, JSON.stringify({ v: 0, ph: 'lobby', i: -1, t: String(b.title || '').slice(0, 95) }), G_TTL);
-      return { ok: true, c: c, tok: tok };
+      return { ok: true, c: c, tok: tok, v: 6 };
     });
   },
   gJoin: b => {
@@ -284,7 +284,7 @@ const GAME_ = {
     if (!me || me.r !== m[2]) return { ok: false, error: 'out' };
     if (!st || st.ph !== 'q' || st.i !== Number(b.i)) return { ok: false, error: 'late' };
     if (me.a && me.a.i === st.i) return { ok: true };
-    const a = Array.isArray(b.a) ? b.a.slice(0, 6).map(Number) : typeof b.a === 'number' ? b.a : String(b.a || '').slice(0, 120);
+    const a = Array.isArray(b.a) ? b.a.slice(0, 6).map(Number) : typeof b.a === 'number' ? b.a : /^~d1[\w.\-]*$/.test(String(b.a || '')) ? String(b.a).slice(0, 6200) : String(b.a || '').slice(0, 120); // ~d1 = a drawing
     me.a = { i: st.i, a: a, ms: Math.max(0, Math.min(6e5, Number(b.ms) || 0)) };
     cache_().put(k, JSON.stringify(me), G_TTL);
     return { ok: true };
@@ -297,8 +297,8 @@ const GAME_ = {
   gPoll: b => {
     const r = gHost_(b); if (!r) return { ok: false, error: 'gone' };
     const keys = []; for (let i = 1; i <= r.n; i++) keys.push('gp:' + b.c + ':' + i);
-    const v = keys.length ? cache_().getAll(keys) : {};
-    return { ok: true, p: keys.filter(k => v[k]).map(k => { const x = JSON.parse(v[k]); return { n: x.n, name: x.name, a: x.a || null }; }) };
+    const v = keys.length ? cache_().getAll(keys) : {}, got = Array.isArray(b.got) ? b.got.map(Number) : []; // answers the host already has aren't sent again
+    return { ok: true, p: keys.filter(k => v[k]).map(k => { const x = JSON.parse(v[k]); return { n: x.n, name: x.name, a: x.a && !(got.indexOf(x.n) > -1 && x.a.i === Number(b.i)) ? x.a : null }; }) };
   },
   gKick: b => { if (!gHost_(b)) return { ok: false, error: 'gone' }; cache_().remove('gp:' + b.c + ':' + Number(b.n)); return { ok: true }; },
   gSave: b => {

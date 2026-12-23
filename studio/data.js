@@ -33,9 +33,15 @@ order:{n:"Put in order",c:"#fde2d4",g:"Questions",q:1,s:'<g fill="#fff" stroke="
 scale:{n:"Slide to a number",c:"#d6efff",g:"Questions",q:1,s:'<path d="M12 23h56" stroke="#13201f" stroke-width="4" stroke-linecap="round"/><circle cx="46" cy="23" r="8" fill="#ffd23f" stroke="#13201f" stroke-width="3"/>'},
 poll:{n:"Poll",c:"#fff1c2",g:"Ask the room",q:1,s:'<g fill="#fff" stroke="#13201f" stroke-width="2.5"><rect x="17" y="21" width="11" height="17"/><rect x="34" y="8" width="11" height="30"/><rect x="51" y="15" width="11" height="23"/></g>'},
 words:{n:"Open question",c:"#dfe6ff",g:"Ask the room",q:1,s:'<path d="M14 8h52v22H36l-9 8v-8H14z" fill="#fff" stroke="#13201f" stroke-width="3" stroke-linejoin="round"/>'+bar(22,14,34,.6)+bar(22,21,22,.35)},
-talk:{n:"Talk it over",c:"#e8f7d4",g:"Ask the room",s:'<g fill="#fff" stroke="#13201f" stroke-width="3"><circle cx="29" cy="24" r="12"/><circle cx="51" cy="24" r="12"/></g>'}
+talk:{n:"Talk it over",c:"#e8f7d4",g:"Ask the room",s:'<g fill="#fff" stroke="#13201f" stroke-width="3"><circle cx="29" cy="24" r="12"/><circle cx="51" cy="24" r="12"/></g>'},
+/* p = a party round: several steps, needs phones (party.js) */
+fool:{n:"Fool the room",c:"#ffd0c2",g:"Party rounds",q:1,p:1,h:"Everyone types a fake answer, then tries to spot the real one.",s:'<path d="M12 10h25v15H25l-7 7v-7h-6z" fill="#fff" stroke="#13201f" stroke-width="3" stroke-linejoin="round"/><path d="M43 14h25v15h-6v7l-7-7H43z" fill="#ffd23f" stroke="#13201f" stroke-width="3" stroke-linejoin="round"/>'},
+best:{n:"Best answer",c:"#fff0a8",g:"Party rounds",q:1,p:1,h:"Everyone finishes the line. The room votes for the best one.",s:'<g stroke="#13201f" stroke-width="3" stroke-linejoin="round"><path d="M28 7h24v11a12 12 0 0 1-24 0z" fill="#ffd23f"/><path d="M28 11h-8c0 8 4 11 9 11M52 11h8c0 8-4 11-9 11" fill="none"/><path d="M40 30v6M30 38h20" fill="none" stroke-linecap="round"/></g>'},
+odd:{n:"Odd one out",c:"#d9d2ff",g:"Party rounds",q:1,p:1,h:"One person secretly gets a different question. Who was it?",s:'<g stroke="#13201f" stroke-width="3"><circle cx="17" cy="23" r="9" fill="#fff"/><circle cx="40" cy="23" r="9" fill="#fff"/><rect x="54" y="14" width="18" height="18" rx="3" fill="#ff8a3d"/></g>'},
+room:{n:"Read the room",c:"#c8eddb",g:"Party rounds",q:1,p:1,h:"Answer in private, then guess how many people said the same.",s:'<path d="M14 32a26 26 0 0 1 52 0z" fill="#fff" stroke="#13201f" stroke-width="3" stroke-linejoin="round"/><path d="M40 32l13-15" stroke="#13201f" stroke-width="4" stroke-linecap="round"/><circle cx="40" cy="32" r="4" fill="#13201f"/>'},
+draw:{n:"Draw it",c:"#cfe6ff",g:"Party rounds",q:1,p:1,h:"Draw on your phone. Everyone makes up fake titles for it.",s:'<path d="M14 34c8-16 12 6 20-6s8-14 14-6" fill="none" stroke="#d23b2a" stroke-width="4" stroke-linecap="round"/><path d="M50 25L63 8l6 5-13 16-8 3z" fill="#ffd23f" stroke="#13201f" stroke-width="3" stroke-linejoin="round"/>'}
 };
-const COL=["#3dc1d3","#ff8a3d","#b79bff","#ffd23f","#ff8fc0","#a3cb38"],LET="ABCDEF";
+const COL=["#3dc1d3","#ff8a3d","#b79bff","#ffd23f","#ff8fc0","#a3cb38","#7fa8ff","#e0b27a"],LET="ABCDEFGH";
 const SCORED=b=>["pick","tf","type","order","scale"].includes(b.k)&&b.pts!==0;
 function blank(k){const b={id:uid(),k};
  if(k==="text")b.h="";
@@ -47,6 +53,11 @@ function blank(k){const b={id:uid(),k};
  if(k==="poll")Object.assign(b,{q:"",o:["","",""],secs:30});
  if(k==="words")Object.assign(b,{q:"",secs:60});
  if(k==="talk")Object.assign(b,{q:"",secs:120});
+ if(k==="fool")Object.assign(b,{q:"",a:[""],o:["",""],secs:60});
+ if(k==="best")Object.assign(b,{q:"",vs:0,secs:60});
+ if(k==="odd")Object.assign(b,{q:"",q2:"",secs:45});
+ if(k==="room")Object.assign(b,{q:"",o:["Yes","No"],secs:20});
+ if(k==="draw")Object.assign(b,{q:"Draw what's on your phone",o:["","","",""],n:3,secs:90});
  return b}
 const tile=k=>`<svg viewBox="0 0 80 46" aria-hidden="true">${T[k].s}</svg>`;
 
@@ -76,9 +87,12 @@ addEventListener("pagehide",()=>{if(DIRTY.size)push(true)});
 const doc=id=>DOCS[id]||null;
 function saveDoc(d){d.up=Date.now();DOCS[d.id]=d;queue(d.id);bankCard(d)}
 function delDoc(id){delete DOCS[id];queue(id);if(PAGES["_b:st-"+id]){delete PAGES["_b:st-"+id];queue("=_b:st-"+id)}}
+/* a party game is a live game made mostly of party rounds */
+const kindOf=d=>d.kind==="game"&&(d.party||d.blocks.some(b=>T[b.k]&&T[b.k].p))?"party":d.kind,KN={story:"Story",game:"Live game",party:"Party game"};
+const count=d=>{const n=d.blocks.filter(b=>T[b.k].q).length,w=kindOf(d)==="party"?"round":"question";return n+" "+w+(n===1?"":"s")};
 /* a finished story or game also shows in the site's bank, with its topics */
 function bankCard(d){if(!C.bank)return;const k="_b:st-"+d.id,old=PAGES[k];if(!d.pub&&!old)return;
- const r=Object.assign({links:[]},old,{bank:(old&&old.bank)||C.bank,t:d.t||"Untitled",d:d.d||(d.kind==="game"?"Live game":"Story"),url:"studio/#"+(d.kind==="game"?"open/":"read/")+d.id,tags:d.tags||[]});if(d.pub)delete r.hid;else r.hid=1;if(d.cover&&d.cover.img)r.pic={img:d.cover.img};else delete r.pic;
+ const r=Object.assign({links:[]},old,{bank:(old&&old.bank)||C.bank,t:d.t||"Untitled",d:d.d||KN[kindOf(d)],url:"studio/#"+(d.kind==="game"?"open/":"read/")+d.id,tags:d.tags||[]});if(d.pub)delete r.hid;else r.hid=1;if(d.cover&&d.cover.img)r.pic={img:d.cover.img};else delete r.pic;
  if(JSON.stringify(r)!==JSON.stringify(old)){PAGES[k]=r;queue("="+k)}}
 const topics=()=>{const r=PAGES["_b:_tags"];return ((r&&r.list)||(window.BK_SEED&&BK_SEED.tags)||[]).filter(t=>t[0]!=="fix")};
 
@@ -124,8 +138,9 @@ const link=(h,id)=>new URL("#"+h+"/"+id,location.href).href;
 function grade(b,a){if(a==null)return 0;if(b.k==="pick"||b.k==="tf")return (b.c||[]).includes(a)?1:0;if(b.k==="type")return (b.a||[]).some(x=>norm(x)&&norm(x)===norm(a))?1:0;if(b.k==="scale")return Math.abs(+a-b.v)<=(+b.tol||0)+1e-9?1:0;if(b.k==="order"&&Array.isArray(a)){const n=b.o.filter(Boolean).length;return a.filter((x,i)=>x===i).length/n}return 0}
 const points=(b,g,ms,fast)=>g?Math.round(1000*(b.pts===2?2:1)*g*(fast?1-Math.min(1,ms/((b.secs||20)*1000))/2:1)):0;
 /* what's wrong with a question that isn't finished */
-function gap(b){if(!T[b.k].q&&b.k!=="talk")return "";if(!String(b.q||"").trim())return "Type the question";if(["pick","poll","order"].includes(b.k)&&b.o.filter(x=>x.trim()).length<2)return "Add at least 2 choices";if(b.k==="pick"&&!(b.c||[]).some(i=>(b.o[i]||"").trim()))return "Mark the right answer";if(b.k==="type"&&!(b.a||[]).some(x=>x.trim()))return "Add an answer that counts";return ""}
+function gap(b){if(!T[b.k].q&&b.k!=="talk")return "";if(!String(b.q||"").trim())return "Type the question";if(["pick","poll","order"].includes(b.k)&&b.o.filter(x=>x.trim()).length<2)return "Add at least 2 choices";if(b.k==="pick"&&!(b.c||[]).some(i=>(b.o[i]||"").trim()))return "Mark the right answer";if(b.k==="fool"&&!(b.a[0]||"").trim())return "Type the real answer";if(b.k==="odd"&&!String(b.q2||"").trim())return "Type the different question";if(b.k==="draw"&&b.o.filter(x=>x.trim()).length<3)return "Add at least 3 things to draw";if(b.k==="type"&&!(b.a||[]).some(x=>x.trim()))return "Add an answer that counts";return ""}
 
+const ready=()=>window.PARTY?PARTY.READY:[];
 /* ---------- ready-to-play games from the site's own lessons ---------- */
 let LES=null;
 async function lessons(){if(!C.lessons)return [];if(LES)return LES;window.PE=window.PE||[];window.UP=window.DN="";window.S=(id,t,d,bins,items)=>({id,ty:"sort",t,d,bins,items});window.Q=(id,t,d,items)=>({id,ty:"quiz",t,d,items:items.map(a=>({s:a[0],o:a[1],x:a[2]||""}))});
@@ -135,8 +150,8 @@ async function lessons(){if(!C.lessons)return [];if(LES)return LES;window.PE=win
   if(g.ty==="sort"&&g.bins.length<=6)g.items.forEach((x,i)=>n.push({id:`${l.n}${g.id}${i}`,k:"pick",q:x[0],sub:g.d,o:g.bins.map(b=>b[0]),c:[x[1]],secs:20,why:x[2]||"",keep:1}));
   if(g.ty==="sort"){/* mix the piles so the answer isn't always the same */const by=g.bins.map((_,k)=>n.filter(q=>q.c[0]===k)),o=[];while(by.some(p=>p.length))by.forEach((p,k)=>{if(p.length)o.push(p.splice((o.length+k)%p.length,1)[0])});bl.push(o.slice(0,6))}else bl.push(n.slice(0,6))});
   const all=[].concat(...bl).slice(0,15);if(all.length)LES.push({id:"L"+l.n,kind:"game",ready:1,t:l.t,d:`Lesson ${l.n} · ${u.t}`,unit:u.n,theme:["lake","plum","pine","night","brick","ink"][u.n%6],blocks:all})}));return LES}
-const find=async id=>doc(id)||(await lessons()).find(d=>d.id===id)||null;
+const find=async id=>doc(id)||ready().find(d=>d.id===id)||(await lessons()).find(d=>d.id===id)||null;
 
-return {C,$,$$,esc,uid,clone,get,put,IC,T,COL,LET,SCORED,blank,tile,TH,themeCss,API,LS,pin,canEdit,post,load,push,doc,docs:()=>Object.values(DOCS),saveDoc,delDoc,topics,src,https,media,clean,putPic,words,label,time,toast,speak,shuffle,norm,copy,link,grade,points,gap,lessons,find,PRE,
+return {C,$,$$,esc,uid,clone,get,put,IC,T,COL,LET,SCORED,blank,tile,TH,themeCss,API,LS,pin,canEdit,post,load,push,doc,docs:()=>Object.values(DOCS),saveDoc,delDoc,topics,src,https,media,clean,putPic,words,label,time,toast,speak,shuffle,norm,copy,link,grade,points,gap,lessons,ready,find,kindOf,KN,count,PRE,
  get state(){return state},set onState(f){onState=f}};
 })();

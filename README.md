@@ -57,8 +57,10 @@ Ways to respond and warm-up ideas adapted from the OTR Mini Poster and OTR Slide
 - Addresses: `studio/#edit/<id>`, `#read/<id>` (story), `#open/<id>` (game front page), `#solo/<id>` (practice), `#host/<id>` (big screen). `L1` to `L18` are games made by themselves from each lesson in `data/unitNN.js`.
 - Hosting: On their phones, Teams on one screen, or Just show it. Phones join at `live/` with a 5-number code. Rooms last up to 6 hours, up to 80 people.
 - Saved in the Page Edits sheet, Pages tab, rows starting `_st:` (one per story or game). "On the site" ones also get a card in the Activities and games bank (`_b:st-<id>`). Phone game scores go to the Game Results and Game Questions tabs.
-- Phones need `apps-script/Code.gs` v5 or newer deployed. Teams, Just show it, practice and stories work without it.
-- Files: `config.js` (settings), `data.js` (saving, block types, themes), `maker.js` (home and maker), `play.js` (read, practice, host), `studio.css`, `../live/join.js` (phones).
+- **Party rounds** (Jackbox-style, our own names and content; `party.js`): Fool the room, Best answer, Odd one out, Read the room, Draw it. Each has several steps (write, vote, reveal) and needs phones. They mix with any other block in a live game. Six finished ones (`P1` to `P6`) are in Ready to play.
+- `studio/#try/<id>`: play any game with five pretend players and your own phone beside the big screen. Nothing is saved or sent, and the sheet isn't needed.
+- Phones need `apps-script/Code.gs` v5 or newer deployed; Draw it needs v6. Teams, Just show it, practice, try-outs and stories work without it.
+- Files: `config.js` (settings), `data.js` (saving, block types, themes), `maker.js` (home and maker), `play.js` (read, practice, host), `party.js` (party rounds, drawing pad, pretend players), `studio.css`, `../live/join.js` (phones).
 - To put it on another site: copy `studio/`, `live/`, `pics.js`, `pics.css` and change `studio/config.js`.
 
 ## Save points
