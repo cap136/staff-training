@@ -123,3 +123,4 @@ button.op:not(:disabled):hover{background:#f0f5f4}button.op:disabled{opacity:1}.
 @media(max-width:760px){.sl2 .sc.v{display:block}.sl2 .sc.v>*+*{margin-top:12px}}
 @container(max-width:600px){.two2{grid-template-columns:1fr}}
 @media(max-width:760px){.two2{grid-template-columns:1fr}.mbs{flex-direction:column}.mbs select{max-width:none}.seg{flex-wrap:wrap}}
+.dayl{margin:16px 0 0}.dayl a{color:#0b5956}

@@ -64,6 +64,11 @@ Ways to respond and warm-up ideas adapted from the OTR Mini Poster and OTR Slide
 - **Shared with other sites:** PATHS Extended and Behavior Lessons load the maker from this folder and keep only their own `studio/config.js` (and, for PATHS, `studio/training.js`). Changing a file here changes it on all three, so raise the `?v=` numbers on those sites too. Copy one of those folders to add another site.
 - Media scene and Name the concept blocks: a scene can be picked from the Meaning Making Media bank; a concept can link to one of the site's lessons. Stories have a Present button for the big screen.
 
+## Morning to Night (Dec 23, 2026)
+- `day/`: a TV-style pixel game with arrows and two buttons. One day from alarm to lights out, with consequences later in the day and a "Why it happened" for each. Three endings, and you can go back to any moment.
+- `day/#teacher` and `day/#student` open one version by itself. The student page has no links to the staff site. Nothing leaves the device; it only remembers the character and endings found.
+- `stories.js` has every word and choice, `art.js` draws the rooms, things and people, `day.js` runs it.
+
 ## Save points
 - **Save point 1 – Start (Dec 12, 2026):** branch `save-point-1` on GitHub (frozen copy of the code; do not edit it). Page edits frozen in the sheet tab "Save point – Save point 1 - Start (Dec 12, 2026 2.32 PM)". Everything after this is listed in the sheet's Change Log tab (newest at the top) and in the Code Log.
 - **Before the banks (Dec 16, 2026):** branch `save-point-2` on GitHub, the code as it was before the Canva slideshows and banks were added.
