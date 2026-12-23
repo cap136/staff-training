@@ -1,4 +1,4 @@
-/* Staff Training – Page Edits  (Code.gs v4, Dec 23 2026: live games)
+/* Staff Training – Page Edits  (Code.gs v5, Dec 23 2026: live games)
    The Staff Training site (cap136.github.io/staff-training) loads its page edits from this sheet
    and saves them here, so your phone and computer match.
    Tabs (made automatically the first time):
@@ -239,8 +239,8 @@ const gHost_ = b => { const r = gRoom_(b.c); return r && b.tok && r.tok === Stri
 const cell_ = (v, n) => { const s = String(v == null ? '' : v).slice(0, n || 200); return /^[=+\-@\t\r]/.test(s) ? "'" + s : s; };
 function gLock_(fn) { const l = LockService.getScriptLock(); l.waitLock(15000); try { return fn(); } finally { l.releaseLock(); } }
 
-function gState_(p) {
-  const c = String(p.c || ''), m = /^(\d+)\.(\w+)$/.exec(String(p.p || ''));
+function gState_(p) { // "room", not "c": Google keeps c and sid for itself in web app links
+  const c = String(p.room || ''), m = /^(\d+)\.(\w+)$/.exec(String(p.p || ''));
   if (!/^\d{5}$/.test(c)) return { ok: false, error: 'code' };
   const keys = ['gs:' + c]; if (m) keys.push('gp:' + c + ':' + m[1]);
   const v = cache_().getAll(keys);
