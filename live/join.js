@@ -2,7 +2,7 @@
    Type the code and a name, then answer each question as the host shows it. Nothing here needs the Editor PIN. */
 (function(){
 "use strict";
-const {$,esc,T,IC}=ST,app=$("#app"),TRY=/[?&]try=/.test(location.search)&&parent!==window&&parent.PARTY,K=ST.LS+"-studio-me"+(TRY?"-try":"");
+const {$,esc,T,IC}=ST,app=$("#app"),TRY=/[?&]try=/.test(location.search)&&parent!==window&&parent.PARTY,K=ST.SK+"-studio-me"+(TRY?"-try":"");
 let me=TRY?null:ST.get(K,null),last="",t0=0,sent=-1,fails=0,timer,lateT=0;
 const code0=(new URLSearchParams(location.search).get("c")||"").replace(/\D/g,"").slice(0,5);
 const page=(h,cls,bar)=>{app.className="join "+(cls||"");app.innerHTML=(bar||"")+`<main>${h}</main>`};
