@@ -52,6 +52,15 @@ Ways to respond and warm-up ideas adapted from the OTR Mini Poster and OTR Slide
 - 37 licensed Tough Kid forms (print and fillable) are in the private Drive folder "Tough Kid (Rhode and Jenson) forms" inside "Staff Training – Private Handouts". Each has a `priv` bank item under the topic **Tough Kid tools**, plus one item for the whole folder.
 - Our own versions on the forms page (`fba/`): Compliance Probe (percentage), ABC Assessment, Classroom Rules (with a checklist), Behavior Contract, Weekly Self-Monitoring (points), Social Skills Lesson, Classroom Setup Check, and print tools: Punch Cards, Tootling Cards, 100 Club board (counts full rows/columns) and tickets, Cover Copy Compare worksheet and mastered list, Daily Point Card and Home Note (level colors). Print on those prints just the cards or worksheet.
 
+## Stories and live games (Dec 23, 2026)
+- `studio/`: **Story and Game Maker**. A story is one scrolling page of blocks; a live game is the same blocks shown one at a time. Blocks: text, picture, video, audio, embed, PDF pages, pick the answer, true or false, type the answer, put in order, slide to a number, poll, open question, talk it over.
+- Addresses: `studio/#edit/<id>`, `#read/<id>` (story), `#open/<id>` (game front page), `#solo/<id>` (practice), `#host/<id>` (big screen). `L1` to `L18` are games made by themselves from each lesson in `data/unitNN.js`.
+- Hosting: On their phones, Teams on one screen, or Just show it. Phones join at `live/` with a 5-number code. Rooms last up to 6 hours, up to 80 people.
+- Saved in the Page Edits sheet, Pages tab, rows starting `_st:` (one per story or game). "On the site" ones also get a card in the Activities and games bank (`_b:st-<id>`). Phone game scores go to the Game Results and Game Questions tabs.
+- Phones need `apps-script/Code.gs` v4 or newer deployed. Teams, Just show it, practice and stories work without it.
+- Files: `config.js` (settings), `data.js` (saving, block types, themes), `maker.js` (home and maker), `play.js` (read, practice, host), `studio.css`, `../live/join.js` (phones).
+- To put it on another site: copy `studio/`, `live/`, `pics.js`, `pics.css` and change `studio/config.js`.
+
 ## Save points
 - **Save point 1 – Start (Dec 12, 2026):** branch `save-point-1` on GitHub (frozen copy of the code; do not edit it). Page edits frozen in the sheet tab "Save point – Save point 1 - Start (Dec 12, 2026 2.32 PM)". Everything after this is listed in the sheet's Change Log tab (newest at the top) and in the Code Log.
 - **Before the banks (Dec 16, 2026):** branch `save-point-2` on GitHub, the code as it was before the Canva slideshows and banks were added.
