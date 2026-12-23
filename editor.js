@@ -1276,7 +1276,7 @@ pinBox.querySelector("input").addEventListener("keydown",e=>{if(e.key==="Enter")
 
 /* ---------- on / off ---------- */
 function setOn(v){if(v&&API&&!PIN){askPin();return}ON=!!v;lsSet(LS+"-on",ON);if(!ON){SHOWDEL=false;document.documentElement.classList.remove("pe-showdel")}document.documentElement.classList.toggle("pe-on",ON);if(!ON){PMODE="";grab.hidden=true;if(PK)PK.close();TOOL="move";placeDraw();deselect();closeMenus();panel.hidden=true;pal.hidden=true;tip.classList.remove("show")}else{palDraw();if(!lsGet(LS+"-tip",0))tip.classList.add("show")}toggleBtn();drawSel();barState()}
-function toggleBtn(){const c=SUB?PIN&&document.querySelector(".top-r"):document.getElementById("crumbs");if(!c)return;let b=c.querySelector(".pe-toggle");if(!b){b=document.createElement("button");b.type="button";b.className="pe-toggle";c.appendChild(b)}b.setAttribute("aria-pressed",ON);b.innerHTML=IC.pencil+(ON?"Editing":"Edit page")}
+function toggleBtn(){if(!PIN)PIN=lsGet(LS+"-pin","");const c=SUB?PIN&&document.querySelector(".top-r"):document.getElementById("crumbs");if(!c)return;let b=c.querySelector(".pe-toggle");if(!b){b=document.createElement("button");b.type="button";b.className="pe-toggle";c.appendChild(b)}b.setAttribute("aria-pressed",ON);b.innerHTML=IC.pencil+(ON?"Editing":"Edit page")}
 document.addEventListener("click",e=>{const b=e.target.closest(".pe-toggle");if(b){e.preventDefault();setOn(!ON)}});
 new MutationObserver(()=>{const c=document.getElementById("crumbs");if(c&&!c.querySelector(".pe-toggle"))toggleBtn()}).observe(document.getElementById("crumbs")||document.body,{childList:true});
 window.addEventListener("hashchange",()=>{if(PMODE==="page"){PMODE="";panel.hidden=true}closeMenus();if(TOOL!=="move"&&TOOL!=="multi")setTool("move")});

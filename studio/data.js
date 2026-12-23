@@ -102,8 +102,23 @@ function bankCard(d){if(!C.bank)return;const k="_b:st-"+d.id,old=PAGES[k];if(!d.
  if(JSON.stringify(r)!==JSON.stringify(old)){PAGES[k]=r;queue("="+k)}}
 const topics=()=>{const r=PAGES["_b:_tags"];return ((r&&r.list)||(window.BK_SEED&&BK_SEED.tags)||[]).filter(t=>t[0]!=="fix")};
 
+/* ---------- filling the page ----------
+   Blocks sit two across when they belong together: a scene with the concept after it, and any other two neighbors. The rest go all the way across. */
+function rows(L){const o=[],n=b=>b.k==="scene"||b.k==="idea";for(let i=0;i<L.length;i++){const a=L[i],b=L[i+1],two=b&&(n(a)||n(b)?a.k==="scene"&&b.k==="idea":(i>0||a.k!=="text")&&!(a.k==="text"&&n(L[i+2]||{}))&&!(b.k==="text"&&n(L[i+2]||{})));if(two){o.push("h2w","h2w");i++}else o.push("w2w")}return o}
+/* ---------- typing right on the page ----------
+   Any words marked with W() can be tapped and typed on devices with the Editor PIN. They save to the session itself, so they change everywhere it shows. */
+const W=(d,b,f,rich)=>canEdit()&&API&&!d.ready?` contenteditable="${rich?"true":"plaintext-only"}" spellcheck="true" data-w="${esc([d.id,b?b.id:"",f].join("|"))}"`:"";
+let wOld=null;
+document.addEventListener("focusin",e=>{const t=e.target;if(t.dataset&&t.dataset.w){const d=doc(t.dataset.w.split("|")[0]);wOld=d&&{id:d.id,was:!!DOCS[d.id],j:JSON.stringify(d)}}});
+document.addEventListener("input",e=>{const t=e.target;if(!t.dataset||!t.dataset.w)return;const [id,bid,f]=t.dataset.w.split("|"),d=doc(id);if(!d)return;const o=bid?d.blocks.find(b=>b.id===bid):d;if(!o)return;o[f]=f==="h"?clean(t.innerHTML):t.innerText.replace(/\n$/,"");saveDoc(d);
+ $$("[data-w]").forEach(x=>{if(x!==t&&x.dataset.w===t.dataset.w)f==="h"?x.innerHTML=o[f]:x.textContent=o[f]})});
+document.addEventListener("focusout",e=>{const t=e.target;if(!t.dataset||!t.dataset.w||!wOld)return;const o=wOld,d=doc(o.id);wOld=null;if(!d)return;const a=JSON.parse(o.j);delete a.up;const b=clone(d);delete b.up;if(JSON.stringify(a)===JSON.stringify(b))return;
+ toast(API?"Changed. It saves by itself.":"Changed.","Undo",()=>{if(o.was)saveDoc(JSON.parse(o.j));else delDoc(o.id);dispatchEvent(new HashChangeEvent("hashchange"))})});
+document.addEventListener("keydown",e=>{const t=e.target;if(t.dataset&&t.dataset.w&&e.key==="Escape"){e.stopPropagation();t.blur()}},true);
+document.addEventListener("paste",e=>{const t=e.target.closest&&e.target.closest('[data-w$="|h"]');if(t){e.preventDefault();document.execCommand("insertText",false,e.clipboardData.getData("text/plain"))}});
+
 /* ---------- pictures ---------- */
-const src=k=>!k?"":/^(https?:|data:|blob:)/.test(k)?k:/^slides\//.test(k)?(C.pics||C.home)+k:PICS[k]||"";
+const src=k=>!k?"":/^(https?:|data:|blob:)/.test(k)?k:/^slides\//.test(k)?(C.pics||C.home)+k:PICS[k]||(window.PageEditor&&PageEditor.picSrc?PageEditor.picSrc(k):"")||"";
 async function putPic(data){const id="i"+uid();PICS[id]=data;if(API&&pin()){try{const j=await post({action:"savePic",id,data});if(j.ok){PICS[id]=j.url;return id}}catch(e){}}
  toast("That picture couldn't be saved to Drive. Check your connection and add it again.");return id}
 if(window.PicKit)PicKit.init({put:putPic,src,say:m=>toast(m),lib:()=>(PAGES._pics||{}).lib||[],libSet:L=>{PAGES._pics={lib:L};queue("=_pics")}});
@@ -158,6 +173,6 @@ async function lessons(){if(!C.lessons)return [];if(LES)return LES;window.PE=win
   const all=[].concat(...bl).slice(0,15);if(all.length)LES.push({id:"L"+l.n,kind:"game",ready:1,t:l.t,d:`Lesson ${l.n} · ${u.t}`,unit:u.n,theme:["lake","plum","pine","night","brick","ink"][u.n%6],blocks:all})}));return LES}
 const find=async id=>doc(id)||ready().find(d=>d.id===id)||(await lessons()).find(d=>d.id===id)||null;
 
-return {C,$,$$,esc,uid,clone,get,put,IC,T,COL,LET,SCORED,blank,tile,TH,themeCss,API,LS,pin,canEdit,post,load,push,doc,docs:()=>Object.values(DOCS).concat(Object.values(BASE).filter(d=>!DOCS[d.id]).map(clone)),isBase:id=>!!BASE[id],changed:id=>!!(BASE[id]&&DOCS[id]),SK,saveDoc,delDoc,topics,src,https,media,clean,putPic,words,label,time,toast,speak,shuffle,norm,copy,link,grade,points,gap,lessons,ready,find,kindOf,KN,count,PRE,
+return {C,$,$$,esc,uid,clone,get,put,IC,T,COL,LET,SCORED,blank,tile,TH,themeCss,API,LS,pin,canEdit,post,load,push,doc,docs:()=>Object.values(DOCS).concat(Object.values(BASE).filter(d=>!DOCS[d.id]).map(clone)),isBase:id=>!!BASE[id],changed:id=>!!(BASE[id]&&DOCS[id]),SK,saveDoc,delDoc,topics,src,https,media,clean,putPic,words,label,time,toast,speak,shuffle,norm,copy,link,grade,points,gap,lessons,ready,find,rows,W,kindOf,KN,count,PRE,
  get state(){return state},set onState(f){onState=f}};
 })();

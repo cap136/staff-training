@@ -61,6 +61,8 @@ Ways to respond and warm-up ideas adapted from the OTR Mini Poster and OTR Slide
 - `studio/#try/<id>`: play any game with five pretend players and your own phone beside the big screen. Nothing is saved or sent, and the sheet isn't needed.
 - Phones need `apps-script/Code.gs` v5 or newer deployed; Draw it needs v6. Teams, Just show it, practice, try-outs and stories work without it.
 - Files: `config.js` (settings), `data.js` (saving, block types, themes), `maker.js` (home and maker), `play.js` (read, practice, host), `party.js` (party rounds, drawing pad, pretend players), `studio.css`, `../live/join.js` (phones).
+- Tap to type: anything made with `ST.W(doc, block, field)` can be typed on right in the list and the reading page on a device with the PIN. The **Edit page** button on those pages is the normal page editor (`editor.js`), for headers, colors and pictures. It stays off inside the maker.
+- `ST.rows(blocks)` decides what sits side by side: a scene goes beside the concept after it. Pages fill the whole screen; don't add a narrow center column.
 - **Shared with other sites:** PATHS Extended and Behavior Lessons load the maker from this folder and keep only their own `studio/config.js` (and, for PATHS, `studio/training.js`). Changing a file here changes it on all three, so raise the `?v=` numbers on those sites too. Copy one of those folders to add another site.
 - Media scene and Name the concept blocks: a scene can be picked from the Meaning Making Media bank; a concept can link to one of the site's lessons. Stories have a Present button for the big screen.
 
