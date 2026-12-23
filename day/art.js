@@ -74,5 +74,8 @@ function man(x,feet,s,o){o=o||{};const kid=o.kid,step=o.step||0,up=o.up?1:0,y=fe
  if(o.mood===-1)R("#8a3b2e",x-2+e,y+20,4,1);else if(o.mood===1){R("#8a3b2e",x-3+e,y+19,1,1);R("#8a3b2e",x-2+e,y+20,4,1);R("#8a3b2e",x+2+e,y+19,1,1)}else R("#8a3b2e",x-1+e,y+20,3,1)}
 const WHO={milo:{skin:2,hair:0,top:1,style:3,kid:1},dana:{skin:3,hair:0,top:3,style:4},sam:{skin:1,hair:2,top:4,style:0,kid:1},teach:{skin:4,hair:0,top:5,style:2},grown:{skin:1,hair:1,top:2,style:1}};
 const arrow=(x,y)=>{R(K,x-7,y,14,4);R(K,x-5,y+4,10,3);R(K,x-3,y+7,6,3);R(K,x-1,y+10,2,2);R("#ffd23f",x-5,y+1,10,3);R("#ffd23f",x-3,y+4,6,3);R("#ffd23f",x-1,y+7,2,2)};
-return {use:c=>g=c,place:p=>P[p](),thing:(t,x)=>T[t](x),man,WHO,arrow,F,SK,HC,TC,HS,things:Object.keys(T),places:Object.keys(P),tall:{schedule:80,door:78,fridge:74,copier:54,coffee:66,phonewall:68,cereal:60,pot:67,toaster:58,papers:58,dresser:53}}
+/* where a thing stands: where it was dragged to, or spread out evenly */
+const spot=(t,i,n)=>t.x!=null?t.x:Math.round(50+(n===1?100:i*(228/(n-1))));
+const look=(D,k)=>Object.assign({skin:1,hair:1,top:1,style:0},WHO[k],D&&D.names[k]&&D.names[k][2]);
+return {spot,look,use:c=>g=c,place:p=>P[p](),thing:(t,x)=>T[t](x),man,WHO,arrow,F,SK,HC,TC,HS,things:Object.keys(T),places:Object.keys(P),tall:{schedule:80,door:78,fridge:74,copier:54,coffee:66,phonewall:68,cereal:60,pot:67,toaster:58,papers:58,dresser:53}}
 })();

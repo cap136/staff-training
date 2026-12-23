@@ -70,7 +70,8 @@ Ways to respond and warm-up ideas adapted from the OTR Mini Poster and OTR Slide
 - `day/`: a TV-style pixel game with arrows and two buttons. One day from alarm to lights out, with consequences later in the day and a "Why it happened" for each. Three endings, and you can go back to any moment.
 - `day/#teacher` and `day/#student` open one version by itself. The student page has no links to the staff site. Nothing leaves the device; it only remembers the character and endings found.
 - A choice can need energy, calm or connection (`need`). Without enough it turns grey, and picking it opens "Not enough": a quick fix (helps now, wears off) or a long-term plan (tomorrow starts with +1). Those are in `fixes.js`.
-- `stories.js` has every word and choice, `art.js` draws the rooms, things and people, `day.js` runs it.
+- **Edit page**: `day/edit.html` (the Edit button in the game, Editor PIN). Words, choices, meters, people, places, fixes and endings, all in place. Saves to the Page Edits sheet, Pages tab, rows `_stday:teacher` and `_stday:student` (one whole day each, 49,000 letters at most). Once a day is saved there, it is used instead of `stories.js` and `fixes.js`, so later changes to those two files won't show until "Go back to the original day". `store.js` does the loading and saving. No script update was needed.
+- `stories.js` has every starting word and choice, `art.js` draws the rooms, things and people, `day.js` runs it.
 
 ## Save points
 - **Save point 1 – Start (Dec 12, 2026):** branch `save-point-1` on GitHub (frozen copy of the code; do not edit it). Page edits frozen in the sheet tab "Save point – Save point 1 - Start (Dec 12, 2026 2.32 PM)". Everything after this is listed in the sheet's Change Log tab (newest at the top) and in the Code Log.

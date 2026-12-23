@@ -29,3 +29,5 @@ h1{font:700 40px/1 "Pixelify Sans",monospace}h2{font:700 28px/1.1 "Pixelify Sans
 h3{font:700 20px/1.2 "Pixelify Sans",monospace;margin:4px 0 0}h3 small{display:block;font:700 15px/1.3 Nunito,sans-serif;color:#5d5678}.ls .now{background:#ffe3b8}.ls .plan{background:#d3efc4}.ls .now.on,.ls .plan.on{background:var(--yel)}
 .tv:has(.stuck) canvas{max-height:30dvh}.stuck{gap:6px}.stuck h2{font-size:23px}
 @media(max-width:900px){.tv:has(.stuck) canvas{max-height:13dvh}}
+.say,.why p,.ls button,.title p{white-space:pre-line}
+@media(max-width:480px){header{gap:6px}header a,header button{padding:6px 7px;font-size:13px}}
