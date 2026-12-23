@@ -67,6 +67,7 @@ Ways to respond and warm-up ideas adapted from the OTR Mini Poster and OTR Slide
 ## Morning to Night (Dec 23, 2026)
 - `day/`: a TV-style pixel game with arrows and two buttons. One day from alarm to lights out, with consequences later in the day and a "Why it happened" for each. Three endings, and you can go back to any moment.
 - `day/#teacher` and `day/#student` open one version by itself. The student page has no links to the staff site. Nothing leaves the device; it only remembers the character and endings found.
+- A choice can need energy, calm or connection (`need`). Without enough it turns grey, and picking it opens "Not enough": a quick fix (helps now, wears off) or a long-term plan (tomorrow starts with +1). Those are in `fixes.js`.
 - `stories.js` has every word and choice, `art.js` draws the rooms, things and people, `day.js` runs it.
 
 ## Save points
