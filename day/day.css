@@ -36,3 +36,5 @@ h3{font:700 20px/1.2 "Pixelify Sans",monospace;margin:4px 0 0}h3 small{display:b
 /* the questions at the start */
 .tv:has(.about) canvas{max-height:30dvh}
 @media(max-width:900px){.tv:has(.about) canvas{max-height:20dvh}}
+#nz{white-space:nowrap}#nz[aria-pressed=true]{background:var(--yel);color:var(--k)}#nz::first-letter{text-transform:uppercase}
+@media(max-width:480px){header b{font-size:0!important}#nz .w{display:none}}

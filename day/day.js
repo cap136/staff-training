@@ -30,7 +30,7 @@ function lock(o){const b=lack(o);if(!b)return null;const L=sc.kind==="pick"?chs(
 function lack(o){const n=o.need?V(o.need):null;if(!n)return null;let b=null;n.forEach((v,i)=>{const d=v-S.m[i];if(d>0&&(!b||d>b.d))b={i,d,need:v,have:S.m[i]}});return b}
 const opts=()=>sc.kind==="pick"?things():chs(sc).map(c=>({lab:V(c.lab),o:c}));
 const first=()=>Math.max(0,opts().findIndex(x=>!lock(x.o)));
-const home=()=>/room|kitchen|living/.test(sc.at);
+const home=()=>{ART.doc(D);return ART.home(sc.at)};
 /* the "not enough" screen: two quick fixes and two long-term plans */
 function stuck(x){const L=lock(x.o),F=D.fix[L.i],w=home()?"home":"work",nots=w==="home"?"work":"home";sel=0;beep(220,185);
  if(S.fixed[sc.id]){out={again:1};mode="fix";return draw()}
@@ -69,7 +69,9 @@ const usedBy=i=>[...new Set(S.hits.filter(x=>x[0]===i).map(x=>x[1]))].slice(-3);
 const who=()=>sc.who&&D.names[sc.who]?`<b class="who">${esc(D.names[sc.who][0])}</b>`:"";
 const signed=(n,i)=>n?`<span class="${n>0?"up":"dn"}">${D.m[i]} ${n>0?"+":"−"}${Math.abs(n)}</span>`:"";
 let said="";
-function draw(){paint();const t=["title","look","about"].includes(mode);top.innerHTML=t?"":`<span class="tm">${mode==="end"?"Good night":mode==="plans"?"Tomorrow":esc(sc.t)}</span>${bars(S.m,out&&out.was)}`;top.hidden=t;
+/* room noise: off, quiet or loud. It follows the scene */
+let noise=get("noise",0);const hear=()=>{ROOMS.play(D&&sc&&S&&!["title","look","about","end"].includes(mode)?ROOMS.of(D,sc):"none",noise)},nz=()=>{$("#nz").innerHTML=`<span class="w">Room </span>noise: ${["off","quiet","loud"][noise]}`;$("#nz").setAttribute("aria-pressed",!!noise)};
+function draw(){paint();hear();const t=["title","look","about"].includes(mode);top.innerHTML=t?"":`<span class="tm">${mode==="end"?"Good night":mode==="plans"?"Tomorrow":esc(sc.t)}</span>${bars(S.m,out&&out.was)}`;top.hidden=t;
  let H="";
  if(mode==="title"){const L=menu();H=`<h1>Morning to Night</h1><p>${D?esc(D.title)+". "+esc(D.sub):"One day, small choices, and what comes after them."}</p>${list(L.map(x=>x[0]))}${D&&get("ends-"+ver,[]).length?`<p class="sm">Endings you've found: ${get("ends-"+ver,[]).length} of 3</p>`:""}`;said="Morning to Night. "+L.map(x=>x[0]).join(". ")}
  if(mode==="look"){const r=rows();H=`<h2>Who are you today?</h2><div class="lk">${r.map((x,i)=>`<div class="${i===row?"on":""}" data-row="${i}"><b>${x[0]}</b>${x[1]?`<button type="button" data-ch="-1" aria-label="${x[0]}, last one">&lsaquo;</button><span>${x[3]?`<i style="background:${x[3][me[x[1]]]}"></i>`:ART.HS[me[x[1]]]}</span><button type="button" data-ch="1" aria-label="${x[0]}, next one">&rsaquo;</button>`:'<button type="button" data-go="1" class="go">Start the day</button>'}</div>`).join("")}</div>`;said="Who are you today? Change your look, then start the day."}
@@ -89,13 +91,13 @@ const rows=()=>[["Skin","skin",5,ART.SK],["Hair","style",5],["Hair color","hair"
 function change(d){const r=rows()[row];if(!r[1])return;me[r[1]]=(me[r[1]]+d+r[2])%r[2];put("me",me);beep(520);draw()}
 
 /* ---------- the picture ---------- */
-function paint(){g.clearRect(0,0,320,180);const kid=ver==="student",bl=!calm&&tick%170<6,F=ART.F+14;
+function paint(){ART.doc(D);g.clearRect(0,0,320,180);const kid=ver==="student",bl=!calm&&tick%170<6,F=ART.F+14;
  if(mode==="title"){ART.place("yard");ART.man(130,F,me,{blink:bl});ART.man(182,F,ART.look(D,"milo"),{kid:1,dir:-1,blink:tick%200<6,mood:1});return}
  if(mode==="look"){ART.place(kid?"kidroom":"bedroom");g.save();g.translate(160,F+4);g.scale(2,2);ART.man(0,0,me,{kid,blink:bl,mood:1});g.restore();return}
  if(mode==="about"){ART.place("living");const a=Q9[qi].a[sel];if(a&&a.t)ART.thing(a.t,196);ART.man(130,F,me,{kid,blink:bl,mood:1});return}
  if(mode==="end"){ART.place(kid?"kidroomn":"bedroomn");ART.thing("bed",230);ART.man(140,F,me,{kid,blink:tick%120<60,mood:S.end===D.ends[2]?0:1});return}
  ART.place(mode==="plans"?(kid?"kidroom":"bedroom"):sc.at);if(mode==="plans"){ART.man(160,F,me,{kid,blink:bl,mood:1});return}
- if(sc.kind==="pick"){const L=things();L.forEach((t,i)=>{g.globalAlpha=lock(t.o)?.35:1;ART.thing(t.t,t.x);g.globalAlpha=1;if(i===sel&&mode==="pick")ART.arrow(t.x,ART.F-(ART.tall[t.t]||48)-15+(calm?0:Math.floor(tick/18)%2))})}
+ if(sc.kind==="pick"){const L=things();L.forEach((t,i)=>{g.globalAlpha=lock(t.o)?.35:1;ART.thing(t.t,t.x);g.globalAlpha=1;if(i===sel&&mode==="pick")ART.arrow(t.x,ART.F-ART.high(t.t)-15+(calm?0:Math.floor(tick/18)%2))})}
  if(sc.who){const w=ART.look(D,sc.who);ART.man(sc.wx||206,F,w,{kid:w.kid,dir:-1,blink:tick%190<6,mood:out&&out.e?(out.e[2]>0?1:out.e[2]<0?-1:0):0})}
  const moving=mode==="pick"&&want!=null&&Math.abs(want-px)>2;
  ART.man(Math.round(px),F,me,{kid,dir,blink:bl,step:moving?1+Math.floor(tick/7)%2:0,mood:mode==="stuck"||mode==="why"?-1:mode==="fix"?1:out&&out.e?(out.e[0]+out.e[1]+out.e[2]>=0?1:-1):0})}
@@ -114,6 +116,7 @@ document.querySelectorAll("[data-k]").forEach(b=>{b.addEventListener("click",()=
 box.addEventListener("click",e=>{const t=e.target.closest("button");if(!t)return;if(t.dataset.ch){row=+t.closest("[data-row]").dataset.row;return change(+t.dataset.ch)}if(t.dataset.go){row=4;return press("a")}sel=+t.dataset.i;if(["out","why","fix"].includes(mode))box.scrollTop=box.scrollHeight;press("a")});
 cv.addEventListener("click",e=>{if(mode!=="pick")return;const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*320,L=things();let b=0;L.forEach((t,i)=>{if(Math.abs(t.x-x)<Math.abs(L[b].x-x))b=i});if(Math.abs(L[b].x-x)>40)return;if(b===sel&&Math.abs((want||0)-px)<3)return press("a");sel=b;beep(440);draw()});
 $("#snd").onclick=()=>{snd=snd?0:1;put("snd",snd);$("#snd").setAttribute("aria-pressed",!!snd);beep(523)};$("#snd").setAttribute("aria-pressed",!!snd);
+$("#nz").onclick=()=>{noise=(noise+1)%3;put("noise",noise);nz();hear()};nz();
 $("#quit").onclick=()=>{hush();ANS={};S=null;sc=null;out=null;sel=0;mode="title";draw()};
 function route(){hush();ANS={};const v=location.hash.slice(1);D=DAYS[v]?DAYSTORE.doc(v):null;ver=D?v:"";$("#edit").hidden=ver==="student"&&!STAFF;if(!D)put("staff",1);S=null;sc=null;out=null;sel=0;mode="title";$("#home").hidden=ver==="student";document.title=(D?D.title+" · ":"")+"Morning to Night";draw()}
 const Q=new URLSearchParams(location.search),TRY=Q.get("try"),STAFF=!!TRY;

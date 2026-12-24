@@ -2,7 +2,10 @@
 window.ART=(function(){
 "use strict";
 const K="#1d1a33";let g;
-const R=(c,x,y,w,h)=>{g.fillStyle=c;g.fillRect(Math.round(x),Math.round(y),w,h)};
+/* what this day changed in the banks: things = {key:{n,h,px}}, places = {key:{n,b,w,f,h}}. h on a thing turns its colors */
+let C={things:{},places:{}},hue=0,room=null;const memo={};
+const turn=(c,h)=>{const k=c+h;if(memo[k])return memo[k];const n=parseInt(c.slice(1),16),r=[n>>16,n>>8&255,n&255].map(v=>v/255),M=Math.max(...r),m=Math.min(...r),d=M-m,l=(M+m)/2;if(d<.12)return memo[k]=c;let H=M===r[0]?((r[1]-r[2])/d+6)%6:M===r[1]?(r[2]-r[0])/d+2:(r[0]-r[1])/d+4;return memo[k]=`hsl(${Math.round(H*60+h*30)%360} ${Math.round(d/(1-Math.abs(2*l-1))*100)}% ${Math.round(l*100)}%)`};
+const R=(c,x,y,w,h)=>{g.fillStyle=hue&&c!==K&&c.length===7?turn(c,hue):c;g.fillRect(Math.round(x),Math.round(y),w,h)};
 /* a box with a dark edge and one lighter line on top */
 const B=(c,x,y,w,h,hi)=>{R(K,x,y,w,h);R(c,x+2,y+2,w-4,h-4);if(hi)R(hi,x+2,y+2,w-4,2)};
 const F=142; /* the floor line that feet and furniture stand on */
@@ -43,7 +46,8 @@ function cab(x){B("#8fb8c9",x-20,F-34,40,34,"#b7d8e5");R("#f3ead8",x-20,F-36,40,
 function win(x,y,sky,w){w=w||46;B(sky,x,y,w,38);R(K,x+w/2-1,y,2,38);R(K,x,y+18,w,2)}
 const sky={dawn:"#ffb68a",day:"#9fe0ff",dusk:"#c97fb8",night:"#27306b"};
 const moon=(x,y)=>{R("#fff6c9",x,y,8,8);R("#fff",x-14,y+6,2,2);R("#fff",x+16,y+14,2,2)};
-const wall=(a,b,fl,fl2)=>{R(a,0,0,320,118);R(b,0,112,320,6);R(fl,0,118,320,62);for(let x=0;x<320;x+=40)R(fl2,x+((x/40)%2)*12,132,24,2),R(fl2,x,154,30,2)};
+const WL=[["#8a7bd1","#6b5cb5"],["#6fc7c9","#4fa8ad"],["#ffe3a8","#f0c574"],["#b9e0c8","#8fc4a5"],["#f6ecd2","#ddcda3"],["#cfc3e8","#aa9acb"],["#e8a27c","#cc8460"],["#f4b6c6","#d98ea3"],["#a9cdf0","#7fabd6"],["#dfe3ea","#bac1cd"],["#3d3670","#2e285a"]],FL=[["#c98f63","#b57c52"],["#d7dfe3","#bcc8cf"],["#b9cdb4","#a3baa0"],["#8c6a56","#7a5a48"],["#7fa3c7","#6b8fb3"],["#c98a9a","#b57686"],["#6b4a4a","#5c3e42"]];
+const wall=(a,b,fl,fl2)=>{if(room&&WL[room.w-1])[a,b]=WL[room.w-1];if(room&&FL[room.f-1])[fl,fl2]=FL[room.f-1];R(a,0,0,320,118);R(b,0,112,320,6);R(fl,0,118,320,62);for(let x=0;x<320;x+=40)R(fl2,x+((x/40)%2)*12,132,24,2),R(fl2,x,154,30,2)};
 const P={
 bedroom:()=>{wall("#8a7bd1","#6b5cb5","#c98f63","#b57c52");win(134,22,sky.dawn);B("#fff",222,28,30,24);R("#ff8a3d",227,33,20,14);T.bed(108)},
 bedroomn:()=>{wall("#3d3670","#2e285a","#6b4a4a","#5c3e42");win(134,22,sky.night);moon(156,28);B("#8f86c9",222,28,30,24);R("#a5583a",227,33,20,14)},
@@ -79,6 +83,15 @@ const WHO={milo:{skin:2,hair:0,top:1,style:3,kid:1},dana:{skin:3,hair:0,top:3,st
 const arrow=(x,y)=>{R(K,x-7,y,14,4);R(K,x-5,y+4,10,3);R(K,x-3,y+7,6,3);R(K,x-1,y+10,2,2);R("#ffd23f",x-5,y+1,10,3);R("#ffd23f",x-3,y+4,6,3);R("#ffd23f",x-1,y+7,2,2)};
 /* where a thing stands: where it was dragged to, or spread out evenly */
 const spot=(t,i,n)=>t.x!=null?t.x:Math.round(50+(n===1?100:i*(228/(n-1))));
+/* things she drew: 24 x 24 squares, one letter each (. = empty), repeats squeezed like "a12" */
+const PAL=["#1d1a33","#ffffff","#9aa3b8","#ff5b6e","#ff8a3d","#ffd23f","#7ac74f","#3f9c8f","#3dc1d3","#9fe0ff","#6f7fe0","#8a63d2","#ff8fb0","#c98553","#7a4a2e","#ffd9b8"],L0="abcdefghijklmnop";
+const unpack=s=>(s||"").replace(/([.a-p])(\d+)/g,(m,c,n)=>c.repeat(+n)).padEnd(576,".").slice(0,576),pack=s=>s.replace(/([.a-p])\1+/g,(m,c)=>c+m.length);
+const thing=(t,x)=>{const c=C.things[t]||{};if(c.px!=null){const s=unpack(c.px);for(let i=0;i<576;i++)if(s[i]!==".")R(PAL[L0.indexOf(s[i])],x-24+i%24*2,F-48+(i/24|0)*2,2,2);return}hue=c.h||0;(T[t]||T.notebook)(x);hue=0};
+const place=p=>{const c=C.places[p]||{};room=c;(P[c.b||p]||P.class)();room=null};
+const tall={schedule:80,door:78,fridge:74,copier:54,coffee:66,phonewall:68,cereal:60,pot:67,toaster:58,papers:58,dresser:53};
+const high=t=>{const c=C.things[t];if(c&&c.px!=null){const i=unpack(c.px).search(/[a-p]/);return i<0?10:48-(i/24|0)*2}return tall[t]||48};
+/* at home or at school? decides which quick fixes fit */
+const home=p=>{const c=C.places[p]||{};return c.h!=null?c.h==="1":/room|kitchen|living/.test(c.b||p)};
 const look=(D,k)=>Object.assign({skin:1,hair:1,top:1,style:0},WHO[k],D&&D.names[k]&&D.names[k][2]);
-return {spot,look,use:c=>g=c,place:p=>P[p](),thing:(t,x)=>T[t](x),man,WHO,arrow,F,SK,HC,TC,HS,things:Object.keys(T),places:Object.keys(P),tall:{schedule:80,door:78,fridge:74,copier:54,coffee:66,phonewall:68,cereal:60,pot:67,toaster:58,papers:58,dresser:53}}
+return {spot,look,use:c=>g=c,place,thing,high,home,PAL,L0,pack,unpack,WL,FL,doc:D=>{C={things:D&&D.things||{},places:D&&D.places||{}}},man,WHO,arrow,F,SK,HC,TC,HS,things:Object.keys(T),places:Object.keys(P)}
 })();

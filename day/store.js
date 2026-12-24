@@ -7,7 +7,7 @@ const get=(k,d)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}c
 /* one shape for everything: pick and ask scenes both keep their choices in ch, and the quick fixes travel with the day */
 const start=v=>{const d=JSON.parse(JSON.stringify(window.DAYS[v]));d.fix=JSON.parse(JSON.stringify(window.FIXES[v]));d.scenes.forEach(s=>{if(s.th){s.ch=s.th.map(t=>Object.assign({t:t[0],lab:t[1]},t[2]));delete s.th}if(s.c){s.ch=s.c.map(c=>Object.assign({lab:c[0]},c[1]));delete s.c}});return more(v,d)};
 /* add the tips and resources, once. A day saved before they existed gets them too, wherever there's nothing yet */
-function more(v,d){if(!d.mv)tipsIn(v,d);if(d.mv<2){d.mv=2;window.DAYABOUT(v,d)}return d}
+function more(v,d){if(!d.mv)tipsIn(v,d);if(d.mv<2){d.mv=2;window.DAYABOUT(v,d)}if(d.mv<3){d.mv=3;/* times when the building is quiet */if(v==="teacher")["setup","email","after"].forEach(id=>{const s=d.scenes.find(s=>s.id===id);if(s&&!s.snd)s.snd="hum"})}return d}
 function tipsIn(v,d){d.mv=1;const M=window.DAYMORE[v],put=(o,x)=>{if(!x||o.tip||(o.src||[]).length)return;if(x.tip)o.tip=x.tip;if(x.src.length)o.src=JSON.parse(JSON.stringify(x.src))};d.scenes.forEach(s=>{if(s.kind==="then")put(s,M[s.id]);(s.ch||[]).forEach(c=>put(c,M[s.id+"."+c.k]))});const F=window.DAYMORE.fix[v];for(const k in F){const [i,w,j]=k.split("."),f=d.fix[i]&&d.fix[i][w][j];if(f)put(f,F[k])}return d}
 const docs={},dirty={};let timer,busy=0,onState=()=>{},state="";
 const say=s=>{state=s;onState(s)},pin=()=>get(PIN,"");
