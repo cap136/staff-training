@@ -38,3 +38,8 @@ h3{font:700 20px/1.2 "Pixelify Sans",monospace;margin:4px 0 0}h3 small{display:b
 @media(max-width:900px){.tv:has(.about) canvas{max-height:20dvh}}
 #nz{white-space:nowrap}#nz[aria-pressed=true]{background:var(--yel);color:var(--k)}#nz::first-letter{text-transform:uppercase}
 @media(max-width:480px){header b{font-size:0!important}#nz .w{display:none}}
+/* the bag */
+.ls .bg{background:#d9e6ff}.ls .bg.on{background:var(--yel)}.tv:has(.pack) canvas,.tv:has(.bag) canvas,.tv:has(.refuse) canvas{max-height:32dvh}
+.lk>div{grid-template-columns:110px 44px 128px 44px}
+@media(max-width:900px){.tv:has(.pack) canvas,.tv:has(.bag) canvas{max-height:20dvh}.tv:has(.refuse) canvas{max-height:14dvh}.tv:has(.look) canvas{max-height:19dvh}}
+@media(max-width:480px){.lk>div{grid-template-columns:84px 40px 118px 40px;gap:6px;padding:2px 6px}}

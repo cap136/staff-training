@@ -22,12 +22,13 @@ function room(ac,out,kind){const M=MIX[kind],bus=ac.createGain();bus.gain.value=
  const t0=ac.currentTime+.05,V=M.talk?Array.from({length:M.talk[0]},()=>({t:t0+r(0,1.5),n:3+Math.random()*7|0,f:r(M.talk[2],M.talk[3]),v:M.talk[1]*r(.5,1.6)})):[],N=M.n.map(([gap,s])=>({gap,s,t:t0+r(0,gap)}));
  return {bus,end:()=>{try{bed.stop()}catch(e){}},fill(to){V.forEach(v=>{while(v.t<to){v.t+=say(v.t,v.f,v.v)+r(0,.05);if(--v.n<1){v.n=3+Math.random()*9|0;v.t+=r(.3,2)}}});N.forEach(n=>{while(n.t<to){S[n.s](n.t);n.t+=n.s==="tick"?1:n.gap*r(.4,1.7)}})}}}
 let ac,cur=null,kind="none",level=0,timer;
-const vol=()=>document.hidden?0:[0,.35,1][level]*(window.speechSynthesis&&speechSynthesis.speaking?.25:1);
+let soft=0;/* headphones on */
+const vol=()=>document.hidden?0:[0,.35,1][level]*(soft?.25:1)*(window.speechSynthesis&&speechSynthesis.speaking?.25:1);
 function tick(){if(!cur)return;const now=ac.currentTime;if(!document.hidden)cur.fill(now+.6);cur.bus.gain.setTargetAtTime(vol(),now,.25)}
 function drop(){if(!cur)return;const c=cur;cur=null;c.bus.gain.setTargetAtTime(0,ac.currentTime,.12);setTimeout(()=>{c.end();c.bus.disconnect()},900)}
 /* level: 0 off, 1 quiet, 2 loud */
-function play(k,l){k=KINDS[k]?k:"none";if(!l||k==="none"){level=l;kind=k;drop();clearInterval(timer);return}try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state!=="running")ac.resume();if(!cur||k!==kind){drop();cur=room(ac,ac.destination,k)}kind=k;level=l;clearInterval(timer);timer=setInterval(tick,200);tick()}catch(e){}}
-document.addEventListener("visibilitychange",()=>{if(!ac)return;if(document.hidden)ac.suspend();else{ac.resume();if(cur){const k=kind;drop();kind="";play(k,level)}}});
+function play(k,l,s){soft=s?1:0;k=KINDS[k]?k:"none";if(!l||k==="none"){level=l;kind=k;drop();clearInterval(timer);return}try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state!=="running")ac.resume();if(!cur||k!==kind){drop();cur=room(ac,ac.destination,k)}kind=k;level=l;clearInterval(timer);timer=setInterval(tick,200);tick()}catch(e){}}
+document.addEventListener("visibilitychange",()=>{if(!ac)return;if(document.hidden)ac.suspend();else{ac.resume();if(cur){const k=kind;drop();kind="";play(k,level,soft)}}});
 const ofPlace=(D,p)=>{const c=(D&&D.places||{})[p]||{};return c.snd||DEF[c.b||p]||"none"};
 return {KINDS,play,stop:()=>play("none",0),ofPlace,of:(D,s)=>s.snd||ofPlace(D,s.at),room,get now(){return cur?kind:"none"}};
 })();
