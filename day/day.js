@@ -13,15 +13,22 @@ let AC;function beep(...n){if(!snd)return;try{AC=AC||new (window.AudioContext||w
 const speak=t=>{try{const on=speechSynthesis.speaking;speechSynthesis.cancel();if(!on)speechSynthesis.speak(Object.assign(new SpeechSynthesisUtterance(t),{rate:.92}))}catch(e){}},hush=()=>{try{speechSynthesis.cancel()}catch(e){}};
 
 /* ---------- the day ---------- */
-const h=(s,k)=>(S.did[s]||[]).includes(k),is=w=>(w||[]).some(c=>{const n=c[0]==="!",[a,b]=c.slice(n?1:0).split(".");return h(a,b)!==n}),V=x=>x&&x.if?is(x.if)?x.a:x.b:x;
-const alive=c=>c.kind==="then"?is(c.when):(c.ch||[]).length>0;
+const h=(s,k)=>(S.did[s]||[]).includes(k),is=w=>(w||[]).some(c=>{const n=c[0]==="!",[a,b]=c.slice(n?1:0).split(".");return h(a,b)!==n}),V=x=>x&&x.if?V(is(x.if)?x.a:x.b):x;
+/* who gets it: any of the answers to one question, and all of the questions */
+const fits=o=>{const L=o||[],q=r=>r.split(".")[0];return L.every(r=>is(L.filter(x=>q(x)===q(r))))},chs=s=>(s.ch||[]).filter(c=>fits(c.only));
+const alive=c=>fits(c.only)&&(c.kind==="then"?is(c.when):chs(c).length>0);
 const fresh=p=>({i:-1,m:[0,1,2].map(i=>3+Math.min(2,(p||[]).filter(x=>x.m===i).length)),did:{},log:[],snap:{},seen:{},hits:[],fixed:{},plans:p||[],wear:-1,note:""});
 const copy=o=>JSON.parse(JSON.stringify(o));
-function start(){D=DAYSTORE.doc(ver);const p=S&&S.again?S.plans:[];S=fresh(p);if(p.length){mode="plans";sel=0;beep(392,523,659,784);return draw()}next()}
+function start(){D=DAYSTORE.doc(ver);const p=S&&S.again?S.plans:[];S=fresh(p);know();if(p.length){mode="plans";sel=0;beep(392,523,659,784);return draw()}next()}
+/* the questions at the start. The answers stay on this page only: nothing is sent or saved, and Start over forgets them */
+let ANS={},Q9=[],qi=0,done9=null;const know=()=>{for(const k in ANS)S.did["q:"+k]=[ANS[k]]};
+function askAll(L,then){Q9=L.filter(q=>q.a.length&&q.q);done9=then;qi=0;Q9.length?askOne():then()}
+function askOne(){mode="about";sel=Math.max(0,Q9[qi].a.findIndex(a=>a.k===ANS[Q9[qi].id]));draw()}
+function answer(){const q=Q9[qi],n=q.a.length;if(sel>n){qi--;beep(440);return askOne()}ANS[q.id]=q.a[sel===n?Math.floor(Math.random()*n):sel].k;beep(523,659);if(++qi<Q9.length)return askOne();done9()}
 /* is this choice out of reach right now? the meter it's shortest on, or null */
-function lock(o){const b=lack(o);if(!b)return null;const L=sc.kind==="pick"?sc.ch.filter(t=>!h(sc.id,t.k)):sc.ch;return L[0]===o&&L.every(lack)?null:b} /* something is always open */
+function lock(o){const b=lack(o);if(!b)return null;const L=sc.kind==="pick"?chs(sc).filter(t=>!h(sc.id,t.k)):chs(sc);return L[0]===o&&L.every(lack)?null:b} /* something is always open */
 function lack(o){const n=o.need?V(o.need):null;if(!n)return null;let b=null;n.forEach((v,i)=>{const d=v-S.m[i];if(d>0&&(!b||d>b.d))b={i,d,need:v,have:S.m[i]}});return b}
-const opts=()=>sc.kind==="pick"?things():sc.ch.map(c=>({lab:V(c.lab),o:c}));
+const opts=()=>sc.kind==="pick"?things():chs(sc).map(c=>({lab:V(c.lab),o:c}));
 const first=()=>Math.max(0,opts().findIndex(x=>!lock(x.o)));
 const home=()=>/room|kitchen|living/.test(sc.at);
 /* the "not enough" screen: two quick fixes and two long-term plans */
@@ -40,9 +47,9 @@ function apply(o,lab,key){const e=V(o.e),was=S.m.slice();S.m=S.m.map((v,i)=>Math
  else{S.seen[sc.id]=1;const f=S.log.filter(x=>x.id===sc.from&&!x.fix);if(f.length)f[f.length-1].later.push(V(o.r))}
  e.forEach((v,i)=>{if(v<0)S.hits.push([i,key?lab:sc.n])});
  out={r:V(o.r),y:V(o.y),e,was,lab,tip:o.tip,src:o.src};e.reduce((a,b)=>a+b,0)<0?beep(262,196):beep(392,523,659)}
-function choose(){const x=opts()[sel];if(!x)return;if(lock(x.o))return stuck(x);if(mode==="pick"){const L=things(),t=L[sel];if(!t)return;apply(t.o,t.lab,t.o.k);S.left--;mode="out"}else{const c=sc.ch[sel];apply(c,V(c.lab),c.k);S.left=0;mode="out"}draw()}
+function choose(){const x=opts()[sel];if(!x)return;if(lock(x.o))return stuck(x);if(mode==="pick"){const L=things(),t=L[sel];if(!t)return;apply(t.o,t.lab,t.o.k);S.left--;mode="out"}else{const c=x.o;apply(c,x.lab,c.k);S.left=0;mode="out"}draw()}
 function onward(){hush();beep(440);if(sc.kind==="pick"&&S.left>0&&things().some(x=>!lock(x.o))){mode="pick";out=null;sel=first();want=null;return draw()}next()}
-function things(){const n=sc.ch.length;return sc.ch.map((t,i)=>({t:t.t,lab:V(t.lab),o:t,x:ART.spot(t,i,n)})).filter(t=>!h(sc.id,t.o.k))}
+function things(){const L=chs(sc),n=L.length;return L.map((t,i)=>({t:t.t,lab:V(t.lab),o:t,x:ART.spot(t,i,n)})).filter(t=>!h(sc.id,t.o.k))}
 function finish(){mode="end";sel=0;const n=S.m[0]+S.m[1]+S.m[2],e=D.ends.find(x=>n>=x[0])||D.ends[D.ends.length-1];S.end=e;const k="ends-"+ver,f=get(k,[]);if(!f.includes(e[1])){f.push(e[1]);put(k,f)}beep(392,494,587,784);draw()}
 function rewind(id){const snap=S.snap,s=copy(snap[id]);s.snap={};for(const x of D.scenes){if(x.id===id)break;if(snap[x.id])s.snap[x.id]=snap[x.id]}s.i--;S=s;next()}
 
@@ -62,10 +69,11 @@ const usedBy=i=>[...new Set(S.hits.filter(x=>x[0]===i).map(x=>x[1]))].slice(-3);
 const who=()=>sc.who&&D.names[sc.who]?`<b class="who">${esc(D.names[sc.who][0])}</b>`:"";
 const signed=(n,i)=>n?`<span class="${n>0?"up":"dn"}">${D.m[i]} ${n>0?"+":"−"}${Math.abs(n)}</span>`:"";
 let said="";
-function draw(){paint();const t=mode==="title"||mode==="look";top.innerHTML=t?"":`<span class="tm">${mode==="end"?"Good night":mode==="plans"?"Tomorrow":esc(sc.t)}</span>${bars(S.m,out&&out.was)}`;top.hidden=t;
+function draw(){paint();const t=["title","look","about"].includes(mode);top.innerHTML=t?"":`<span class="tm">${mode==="end"?"Good night":mode==="plans"?"Tomorrow":esc(sc.t)}</span>${bars(S.m,out&&out.was)}`;top.hidden=t;
  let H="";
  if(mode==="title"){const L=menu();H=`<h1>Morning to Night</h1><p>${D?esc(D.title)+". "+esc(D.sub):"One day, small choices, and what comes after them."}</p>${list(L.map(x=>x[0]))}${D&&get("ends-"+ver,[]).length?`<p class="sm">Endings you've found: ${get("ends-"+ver,[]).length} of 3</p>`:""}`;said="Morning to Night. "+L.map(x=>x[0]).join(". ")}
  if(mode==="look"){const r=rows();H=`<h2>Who are you today?</h2><div class="lk">${r.map((x,i)=>`<div class="${i===row?"on":""}" data-row="${i}"><b>${x[0]}</b>${x[1]?`<button type="button" data-ch="-1" aria-label="${x[0]}, last one">&lsaquo;</button><span>${x[3]?`<i style="background:${x[3][me[x[1]]]}"></i>`:ART.HS[me[x[1]]]}</span><button type="button" data-ch="1" aria-label="${x[0]}, next one">&rsaquo;</button>`:'<button type="button" data-go="1" class="go">Start the day</button>'}</div>`).join("")}</div>`;said="Who are you today? Change your look, then start the day."}
+ if(mode==="about"){const q=Q9[qi],L=q.a.map(a=>a.l).concat("Surprise me",qi?["Go back"]:[]);H=`<p class="bk">${ver==="student"?"Make it like your life, or make it up.":"Make it like your real life, or make somebody up. Your answers aren't saved."}</p><h2>${esc(q.q)}</h2>${list(L)}`;said=q.q+" "+L.join(". ")}
  if(mode==="pick"){const L=things(),k=V(sc.n);H=`<p class="say">${S.left===k?esc(V(sc.say)):"You have time for one more thing."}</p>${choices()}`;H=note()+H;said=(S.left===k?V(sc.say):"One more thing.")+" "+read()}
  if(mode==="ask"){H=`<p class="say">${who()}${esc(V(sc.say))}</p>${choices()}`;H=note()+H;said=V(sc.say)+" You can: "+read()}
  if(mode==="why"){const L=out.L,m=D.m[L.i].toLowerCase(),U=usedBy(L.i);H=`<p class="bk">You want to pick “${esc(out.x.lab.replace(/[“”]/g,""))}”</p><h2>Not enough ${esc(m)}</h2><p class="say">${esc(out.x.o.no)}</p><div class="why"><b>Where it went</b><p>It takes ${L.need} ${esc(m)}, and you have ${L.have}. ${U.length?`Used up by: ${U.map(esc).join(", ")}.`:"You started the day with only 3."}</p></div><div class="ls"><button type="button" data-i="0" class="on">What could help?</button></div>`;said=`Not enough ${m}. ${out.x.o.no} It takes ${L.need}, and you have ${L.have}.`}
@@ -75,7 +83,7 @@ function draw(){paint();const t=mode==="title"||mode==="look";top.innerHTML=t?""
  if(mode==="out"){const f=sc.kind==="then"&&S.log.filter(x=>x.id===sc.from&&!x.fix).map(x=>x.lab);H=`${sc.kind==="then"?`<p class="bk">This goes back to earlier${f&&f.length?`, when you picked ${f.map(x=>`“${esc(x.replace(/[“”]/g,""))}”`).join(" and ")}`:""}</p>`:`<p class="bk">You picked “${esc(out.lab.replace(/[“”]/g,""))}”</p>`}${sc.kind==="then"?note():""}<p class="say">${esc(out.r)}</p>${out.y?`<div class="why"><b>Why it happened</b><p>${esc(out.y)}</p></div>`:""}${tips(out)}<p class="ch">${out.e.map(signed).join("")||"<span>No change</span>"}</p><div class="ls"><button type="button" data-i="0" class="on">${sc.kind==="pick"&&S.left>0?"One more thing":S.i>=D.scenes.length-1?"End of the day":"Keep going"}</button></div>`;said=out.r+(out.y?" Why it happened: "+out.y:"")+(out.tip?" Try this in real life: "+V(out.tip):"")}
  if(mode==="end"){const L=S.log;H=`<h2>${esc(S.end[1])}</h2><p class="say">${esc(S.end[2])}</p><div class="ls"><button type="button" data-i="0" class="${sel===0?"on":""}">${L.some(x=>x.fix==="plan")||S.plans.length?"Play tomorrow, with your plans":"Play a new day"}</button></div>${S.plans.length?`<div class="why"><b>Plans for tomorrow</b>${S.plans.map(p=>`<p>${esc(p.t)}: ${esc(D.m[p.m])} +1</p>`).join("")}</div>`:""}${(()=>{const I=ideas();return I.t.length||I.src.length?`<details class="src idea"><summary>Ideas to try from today (${I.t.length})</summary><ul>${I.t.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>${tips({src:I.src}).replace("<details","<details open")}</details>`:""})()}<p class="bk">Or go back to a moment and try something else</p><div class="ls lg">${L.map((x,i)=>`<button type="button" data-i="${i+1}" class="${sel===i+1?"on":""}"><small>${esc(x.t)}${x.fix?x.fix==="now"?", quick fix":", long-term plan":""}</small>${esc(x.lab)}${x.later.map(z=>`<em>Later: ${esc(z)}</em>`).join("")}</button>`).join("")}</div>`;said=S.end[1]+". "+S.end[2]}
  const y=mode===draw.m?box.scrollTop:0;box.innerHTML=H;box.className="box "+(mode==="why"?"short":mode);box.scrollTop=y;draw.m=mode;const on=box.querySelector(".ls .on,.lk .on");if(on&&!["out","why","fix"].includes(mode)&&(sel||mode==="look"))on.scrollIntoView({block:"nearest"});$("#a").textContent="A";$("#ah").textContent=["out","why","fix"].includes(mode)?"Next":"Pick"}
-const menu=()=>(D?[["Start the day",()=>{mode="look";row=0;draw()}]]:[["Teacher day",()=>open("teacher")],["Student day",()=>open("student")]]).concat(D&&get("staff",0)&&ver!=="student"?[["Pick a different day",()=>{location.hash=""}]]:[]);
+const menu=()=>(D?[["Start the day",()=>{ANS={};mode="look";row=0;draw()}]]:[["Teacher day",()=>open("teacher")],["Student day",()=>open("student")]]).concat(D&&get("staff",0)&&ver!=="student"?[["Pick a different day",()=>{location.hash=""}]]:[]);
 const open=v=>{location.hash=v};
 const rows=()=>[["Skin","skin",5,ART.SK],["Hair","style",5],["Hair color","hair",6,ART.HC],["Shirt","top",6,ART.TC],["Start"]];
 function change(d){const r=rows()[row];if(!r[1])return;me[r[1]]=(me[r[1]]+d+r[2])%r[2];put("me",me);beep(520);draw()}
@@ -84,6 +92,7 @@ function change(d){const r=rows()[row];if(!r[1])return;me[r[1]]=(me[r[1]]+d+r[2]
 function paint(){g.clearRect(0,0,320,180);const kid=ver==="student",bl=!calm&&tick%170<6,F=ART.F+14;
  if(mode==="title"){ART.place("yard");ART.man(130,F,me,{blink:bl});ART.man(182,F,ART.look(D,"milo"),{kid:1,dir:-1,blink:tick%200<6,mood:1});return}
  if(mode==="look"){ART.place(kid?"kidroom":"bedroom");g.save();g.translate(160,F+4);g.scale(2,2);ART.man(0,0,me,{kid,blink:bl,mood:1});g.restore();return}
+ if(mode==="about"){ART.place("living");const a=Q9[qi].a[sel];if(a&&a.t)ART.thing(a.t,196);ART.man(130,F,me,{kid,blink:bl,mood:1});return}
  if(mode==="end"){ART.place(kid?"kidroomn":"bedroomn");ART.thing("bed",230);ART.man(140,F,me,{kid,blink:tick%120<60,mood:S.end===D.ends[2]?0:1});return}
  ART.place(mode==="plans"?(kid?"kidroom":"bedroom"):sc.at);if(mode==="plans"){ART.man(160,F,me,{kid,blink:bl,mood:1});return}
  if(sc.kind==="pick"){const L=things();L.forEach((t,i)=>{g.globalAlpha=lock(t.o)?.35:1;ART.thing(t.t,t.x);g.globalAlpha=1;if(i===sel&&mode==="pick")ART.arrow(t.x,ART.F-(ART.tall[t.t]||48)-15+(calm?0:Math.floor(tick/18)%2))})}
@@ -93,27 +102,29 @@ function paint(){g.clearRect(0,0,320,180);const kid=ver==="student",bl=!calm&&ti
 function loop(){tick++;if(mode==="pick"){const L=things(),w=L[sel]&&L[sel].x+(L[sel].x>270?-26:24);want=w;if(want!=null&&Math.abs(want-px)>2){dir=want>px?1:-1;px+=dir*(calm?400:2.6);if((want-px)*dir<0)px=want}else if(L[sel])dir=L[sel].x>px?1:-1}if(tick%2===0)paint();requestAnimationFrame(loop)}
 
 /* ---------- controls ---------- */
-function count(){return mode==="title"?menu().length:mode==="pick"?things().length:mode==="ask"?sc.ch.length:mode==="stuck"?out.ops.length:mode==="end"?S.log.length+1:1}
+function count(){return mode==="title"?menu().length:mode==="pick"?things().length:mode==="ask"?opts().length:mode==="about"?Q9[qi].a.length+(qi?2:1):mode==="stuck"?out.ops.length:mode==="end"?S.log.length+1:1}
 function press(k){
- if(mode==="look"){if(k==="up"||k==="down"){row=(row+(k==="up"?4:1))%5;beep(440);return draw()}if(k==="left"||k==="right")return change(k==="left"?-1:1);if(k==="a"){if(row===4){beep(523,659);return start()}row++;return draw()}}
+ if(mode==="look"){if(k==="up"||k==="down"){row=(row+(k==="up"?4:1))%5;beep(440);return draw()}if(k==="left"||k==="right")return change(k==="left"?-1:1);if(k==="a"){if(row===4){beep(523,659);D=DAYSTORE.doc(ver);return askAll(D.ask||[],start)}row++;return draw()}}
  if(k==="b"){return speak(said)}
  if(["up","left"].includes(k)||["down","right"].includes(k)){const n=count();if(["out","why","fix"].includes(mode)){box.scrollBy({top:k==="up"||k==="left"?-60:60});return}if(n<2)return;sel=(sel+(k==="up"||k==="left"?n-1:1))%n;beep(440);return draw()}
- if(k==="a"){if(mode==="title")return beep(523),menu()[sel][1]();if(mode==="pick"||mode==="ask")return choose();if(["why","fix","out"].includes(mode)&&box.scrollHeight-box.scrollTop-box.clientHeight>24){box.scrollBy({top:box.clientHeight-50});return}if(mode==="why"){mode="stuck";sel=0;beep(440);return draw()}if(mode==="stuck")return fix();if(mode==="plans")return next();if(mode==="fix")return unfix();if(mode==="out")return onward();if(mode==="end"){if(!sel){S.again=1;if(S.plans.length)return start();mode="look";row=4;return draw()}return rewind(S.log[sel-1].id)}}}
+ if(k==="a"){if(mode==="title")return beep(523),menu()[sel][1]();if(mode==="about")return answer();if(mode==="pick"||mode==="ask")return choose();if(["why","fix","out"].includes(mode)&&box.scrollHeight-box.scrollTop-box.clientHeight>24){box.scrollBy({top:box.clientHeight-50});return}if(mode==="why"){mode="stuck";sel=0;beep(440);return draw()}if(mode==="stuck")return fix();if(mode==="plans")return next();if(mode==="fix")return unfix();if(mode==="out")return onward();if(mode==="end"){if(!sel){S.again=1;if(S.plans.length)return start();mode="look";row=4;return draw()}return rewind(S.log[sel-1].id)}}}
 const KEY={ArrowUp:"up",ArrowDown:"down",ArrowLeft:"left",ArrowRight:"right",Enter:"a"," ":"a",a:"a",z:"a",b:"b",x:"b"};
 document.addEventListener("keydown",e=>{if(e.metaKey||e.ctrlKey||e.altKey)return;const k=KEY[e.key.length===1?e.key.toLowerCase():e.key];if(!k)return;const f=document.activeElement;if((e.key==="Enter"||e.key===" ")&&f&&f.closest("button,a,summary")&&!f.closest("#box .ls"))return;e.preventDefault();if(e.repeat&&(k==="a"||k==="b"))return;press(k)});
 document.querySelectorAll("[data-k]").forEach(b=>{b.addEventListener("click",()=>press(b.dataset.k))});
 box.addEventListener("click",e=>{const t=e.target.closest("button");if(!t)return;if(t.dataset.ch){row=+t.closest("[data-row]").dataset.row;return change(+t.dataset.ch)}if(t.dataset.go){row=4;return press("a")}sel=+t.dataset.i;if(["out","why","fix"].includes(mode))box.scrollTop=box.scrollHeight;press("a")});
 cv.addEventListener("click",e=>{if(mode!=="pick")return;const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*320,L=things();let b=0;L.forEach((t,i)=>{if(Math.abs(t.x-x)<Math.abs(L[b].x-x))b=i});if(Math.abs(L[b].x-x)>40)return;if(b===sel&&Math.abs((want||0)-px)<3)return press("a");sel=b;beep(440);draw()});
 $("#snd").onclick=()=>{snd=snd?0:1;put("snd",snd);$("#snd").setAttribute("aria-pressed",!!snd);beep(523)};$("#snd").setAttribute("aria-pressed",!!snd);
-$("#quit").onclick=()=>{hush();S=null;sc=null;out=null;sel=0;mode="title";draw()};
-function route(){hush();const v=location.hash.slice(1);D=DAYS[v]?DAYSTORE.doc(v):null;ver=D?v:"";$("#edit").hidden=ver==="student"&&!STAFF;if(!D)put("staff",1);S=null;sc=null;out=null;sel=0;mode="title";$("#home").hidden=ver==="student";document.title=(D?D.title+" · ":"")+"Morning to Night";draw()}
+$("#quit").onclick=()=>{hush();ANS={};S=null;sc=null;out=null;sel=0;mode="title";draw()};
+function route(){hush();ANS={};const v=location.hash.slice(1);D=DAYS[v]?DAYSTORE.doc(v):null;ver=D?v:"";$("#edit").hidden=ver==="student"&&!STAFF;if(!D)put("staff",1);S=null;sc=null;out=null;sel=0;mode="title";$("#home").hidden=ver==="student";document.title=(D?D.title+" · ":"")+"Morning to Night";draw()}
 const Q=new URLSearchParams(location.search),TRY=Q.get("try"),STAFF=!!TRY;
 $("#edit").onclick=()=>{location.href="edit.html#"+(ver||"teacher")+(sc&&S?"/"+sc.id:"")};
 addEventListener("hashchange",route);route();loop();
 /* Try it, from the edit page: start right at one scene */
-if(TRY&&D){D=copy(D);S=fresh();const i=D.scenes.findIndex(x=>x.id===TRY),x=D.scenes[i];if(x&&alive(Object.assign({},x,x.kind==="then"?{when:["!-.-"]}:{}))){
- if(x.kind==="then"){const f=D.scenes.find(y=>y.id===x.from),w=(x.when||[]).find(c=>f&&c.startsWith(f.id+".")),c=w&&(f.ch||[]).find(c=>w.endsWith("."+c.k));if(c){S.did[f.id]=[c.k];S.log.push({id:f.id,t:f.t,lab:V(c.lab),later:[]})}x.when=["!-.-"]}
- S.i=i-1;next()}else S=null}
-DAYSTORE.load().then(ok=>{if(ok&&D&&!S){D=DAYSTORE.doc(ver);draw()}});
+if(TRY&&D){D=copy(D);const i=D.scenes.findIndex(x=>x.id===TRY),x=D.scenes[i];if(x){
+ /* ask only what this scene uses, and only the answers that would get you here */
+ const used=JSON.stringify(x),own=x.only||[],L=(D.ask||[]).filter(q=>used.includes(`q:${q.id}.`)).map(q=>{const o=q.a.filter(a=>own.includes(`q:${q.id}.${a.k}`));return Object.assign({},q,{a:o.length?o:q.a})}).filter(q=>{if(q.a.length===1)ANS[q.id]=q.a[0].k;return q.a.length>1});
+ askAll(L,()=>{S=fresh();know();if(x.kind==="then"){const f=D.scenes.find(y=>y.id===x.from),w=(x.when||[]).find(c=>f&&c.startsWith(f.id+".")),c=w&&(f.ch||[]).find(c=>w.endsWith("."+c.k));if(c){S.did[f.id]=[c.k];S.log.push({id:f.id,t:f.t,lab:V(c.lab),later:[]})}x.when=["!-.-"]}
+  S.i=i-1;next()})}}
+DAYSTORE.load().then(ok=>{if(ok&&D&&!S&&mode!=="about"){D=DAYSTORE.doc(ver);draw()}});
 window.DAY={press,lock:i=>!!lock(opts()[i].o),sel:i=>{sel=i},get mode(){return mode},get S(){return S}};
 })();
